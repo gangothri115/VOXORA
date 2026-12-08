@@ -1,14 +1,14 @@
 # VOXORA
 **Clear Voice. Less Data. More Privacy.**
 
-Privacy-focused, low-bandwidth, browser-based voice calling (WebRTC audio, WebSocket signalling, FastAPI + MySQL backend, React/Vite shell hosting individual HTML screens).
+Privacy-focused, low-bandwidth, browser-based voice calling (WebRTC audio, WebSocket signalling, FastAPI backend on PostgreSQL in production, SQLite for local dev/tests, MySQL still supported, React/Vite shell hosting individual HTML screens).
 
 ## Features
 - Registration, login (Argon2 password hashing, JWT), profile
 - Contacts with category, favourite, **priority** and **emergency** flags
 - Real-time voice calls (WebRTC/Opus, STUN/TURN) with WebSocket signalling
 - Call history and analytics from real recorded call data (RTT/jitter/loss where the browser reports them)
-- **Account preferences stored in MySQL**: theme, language, privacy settings (restored on any browser after login)
+- **Account preferences stored in the database**: theme, language, privacy settings (restored on any browser after login)
 - **Smart Call Privacy enforced by the backend** for VOXORA calls: availability mode, silent mode, priority/emergency contacts
 - Audio settings: real microphone/speaker listing, live microphone level test, speaker test tone, echo/noise/gain options
 - Rule-based diagnostics assistant (no AI model connected)
@@ -19,9 +19,20 @@ Privacy-focused, low-bandwidth, browser-based voice calling (WebRTC audio, WebSo
 `backend/app/` FastAPI: `routes/` (auth, contacts, calls WebSocket, history, preferences), `services/` (auth, privacy policy, rate limiter), `models/`, `schemas/`.
 
 ## Setup
-Requirements: Python 3.10+, Node 18+ (20 recommended), MySQL 8.
+Requirements: Python 3.10+, Node 18+ (20 recommended), a database: PostgreSQL 14+ (recommended for production, e.g. Neon), SQLite (zero-setup local dev) or MySQL 8.
 
 ### 1. Database
+Pick one. The backend chooses the driver from `DATABASE_URL`.
+
+**PostgreSQL / Neon (production).** Create a database and role (or copy the connection string from the Neon dashboard), then:
+```bash
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require
+```
+`postgres://` and `postgresql://` URLs are used with the bundled `psycopg` 3 driver automatically. Keep `sslmode=require` for hosted databases. Optional: `DB_POOL_RECYCLE` (seconds, default 300) controls how long pooled connections live before being replaced, which suits providers that close idle connections. Run `python migrate.py` once against the new database (see below).
+
+**SQLite (local dev):** `DATABASE_URL=sqlite:///./voxora-dev.db`
+
+**MySQL 8:**
 ```sql
 CREATE DATABASE voxora CHARACTER SET utf8mb4;
 CREATE USER 'voxora_user'@'localhost' IDENTIFIED BY 'choose-a-password';
@@ -48,15 +59,18 @@ npm run build      # production build in frontend/dist
 ```
 
 ## Environment variables (`backend/.env`)
-See `.env.example`. Required: `DATABASE_URL`, `JWT_SECRET` (32+ chars). Recommended: `CORS_ORIGINS`, `TURN_URL`/`TURN_USERNAME`/`TURN_CREDENTIAL`.
+See `.env.example` if present. Required: `DATABASE_URL`, `JWT_SECRET` (32+ chars). Recommended: `CORS_ORIGINS`, `TURN_URL`/`TURN_USERNAME`/`TURN_CREDENTIAL`.
 
 ## Database migrations
-`python migrate.py` after every update. It only creates missing tables/columns; it never drops or rewrites data. `create_all()` alone does **not** alter existing tables.
+`python migrate.py` after every update (and once on a fresh PostgreSQL database). It only creates missing tables/columns/indexes; it never drops or rewrites data. It is idempotent, PostgreSQL-aware (real boolean defaults, `IF NOT EXISTS`, single transaction) and does not move data between databases: to switch an existing deployment from MySQL to PostgreSQL you must export/import the data separately. `create_all()` alone does **not** alter existing tables.
 
 ## Testing
 ```bash
 cd backend && source .venv/bin/activate
 python -m pytest tests -v                        # API, authorization, privacy enforcement, WebSocket tests (temporary SQLite DB)
+```
+Optional real-PostgreSQL checks: point `TEST_POSTGRES_URL` at a **disposable** PostgreSQL database; `tests/test_database_config.py` then also runs migration tests inside a throwaway schema it creates and drops. They are skipped when the variable is unset.
+```bash
 python -m unittest tests.test_privacy_policy     # dependency-free policy tests
 ```
 Manual tests still required (need two browsers/devices): calls in both directions, TURN relay-only, incoming call while on each screen, WebSocket drop/reconnect, microphone permission denial, mobile layout, PWA install.

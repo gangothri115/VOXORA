@@ -1,4 +1,5 @@
 from sqlalchemy import Boolean, DateTime, ForeignKey, String, func
+from sqlalchemy.sql import expression
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
 
@@ -21,5 +22,5 @@ class UserSession(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     revoked: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=False, server_default="0"
+        Boolean, nullable=False, default=False, server_default=expression.false()
     )

@@ -1,4 +1,5 @@
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
+from sqlalchemy.sql import expression
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
 
@@ -15,5 +16,5 @@ class Contact(Base):
     category: Mapped[str] = mapped_column(String(20), nullable=False, default="Other")
     favorite: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     priority: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    emergency: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
+    emergency: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=expression.false())
     created_at: Mapped[DateTime] = mapped_column(DateTime(timezone=True), server_default=func.now())
