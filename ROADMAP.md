@@ -1,0 +1,14 @@
+# VOXORA roadmap
+- [x] Import all 11 supplied Stitch HTML screens
+- [x] Preserve the supplied design system document
+- [x] Create Vite + React route shell
+- [x] Normalize internal links among the supplied screens
+- [ ] Convert HTML screens to native React components
+- [ ] Implement frontend interactions and validation
+- [ ] FastAPI backend and MySQL schema
+- [ ] Authentication and contact persistence
+- [ ] WebSocket signaling and WebRTC audio calls
+- [ ] Opus tuning and adaptive network behavior
+- [ ] Smart privacy controls for VOXORA calls
+- [ ] WebRTC telemetry, analytics and Gemini assistant
+- [ ] Security, automated tests and weak-network benchmarks

@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <script src="/config.js"></script>
+  <script src="/screens/prefs.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOXORA — VOXORA Diagnostics Assistant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#527BFF',
+        'teal': '#35D6C3',
+        'deep-navy': '#101827',
+        'status-excellent': '#10B981',
+        'status-good': '#527BFF',
+        'status-weak': '#F59E0B',
+        'status-very-weak': '#EF4444',
+        'light-primary': '#1C50D4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3F6AEE',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#006A60',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#61F6E2',
+        'light-on-secondary-container': '#006F64',
+        'light-tertiary': '#924700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#B75B00',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#101827',
+        'light-surface': '#F5F7FB',
+        'light-surface-dim': '#D2DAEF',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3FF',
+        'light-surface-container': '#E8EEFF',
+        'light-surface-container-high': '#E0E8FD',
+        'light-surface-container-highest': '#DBE2F8',
+        'light-on-surface': '#101827',
+        'light-surface-variant': '#E0E1F3',
+        'light-on-surface-variant': '#434654',
+        'light-outline': '#6F7180',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#293041',
+        'light-inverse-on-surface': '#ECF0FF',
+        'light-inverse-primary': '#B6C4FF',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#00277F',
+        'dark-primary-container': '#527BFF',
+        'dark-on-primary-container': '#1D1D1D',
+        'dark-secondary': '#35D6C3',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#00C3B1',
+        'dark-on-secondary-container': '#004A43',
+        'dark-tertiary': '#FFB786',
+        'dark-on-tertiary': '#502400',
+        'dark-tertiary-container': '#DF7414',
+        'dark-on-tertiary-container': '#321400',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1220',
+        'dark-on-background': '#DBE2F8',
+        'dark-surface': '#0B1220',
+        'dark-surface-dim': '#0B1220',
+        'dark-surface-bright': '#31394A',
+        'dark-surface-container-lowest': '#060E1D',
+        'dark-surface-container-low': '#101827',
+        'dark-surface-container': '#18202F',
+        'dark-surface-container-high': '#222A3A',
+        'dark-surface-container-highest': '#2D3545',
+        'dark-on-surface': '#DBE2F8',
+        'dark-surface-variant': '#434654',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434654',
+        'dark-inverse-surface': '#DBE2F8',
+        'dark-inverse-on-surface': '#293041',
+        'dark-inverse-primary': '#1C50D4',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Ubuntu Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Ubuntu:wght@400;500;700&amp;family=Ubuntu+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="w-64 shrink-0 hidden lg:flex flex-col justify-between min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between px-gutter-sm pt-gutter-xs">
+          <a href="/screens/landing.html" class="flex items-center gap-gutter-sm">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" class="fill-deep-navy dark:fill-dark-surface-container"></rect>
+              <path d="M7 16V16M11.5 11.5V20.5M16 8V24M20.5 11.5V20.5M25 14V18" stroke="#527BFF" stroke-width="2.2" stroke-linecap="round"></path>
+              <circle cx="25" cy="10" r="2.5" fill="#35D6C3"></circle>
+            </svg>
+            <span class="font-display text-title-lg text-light-on-surface dark:text-dark-on-surface">VOXORA</span>
+          </a>
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="Toggle theme" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+          </button>
+        </div>
+
+        <nav aria-label="Sidebar" class="flex flex-col gap-gutter-xs">
+          <a href="/screens/dashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="/screens/calling.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call</span>
+            <span>Make a Call</span>
+          </a>
+          <a href="/screens/dashboard.html#contacts" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">contacts</span>
+            <span>Contacts</span>
+          </a>
+          <a href="/screens/dashboard.html#recent" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+            <span>Recent Calls</span>
+          </a>
+          <a href="/screens/dashboard.html#favourites" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">star</span>
+            <span>Favourite Contacts</span>
+          </a>
+          <a href="/screens/analytics.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>
+            <span>Call Analytics</span>
+          </a>
+          <a href="/screens/privacy.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shield_lock</span>
+            <span>Privacy Settings</span>
+          </a>
+          <a href="/screens/ai-assistant.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">smart_toy</span>
+            <span>AI Assistant</span>
+          </a>
+          <a href="/screens/network-mode.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div id="voxora-avatar" class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label font-bold" aria-hidden="true">V</div>
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate" id="voxora-profile-name">Account</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate" id="voxora-profile-id"></p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Bar -->
+    <header class="lg:hidden sticky top-0 z-20 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md h-14 flex items-center justify-between">
+      <span class="font-display text-title-lg text-light-on-surface dark:text-dark-on-surface">VOXORA</span>
+      <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="Toggle theme" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-gutter-md lg:p-gutter-xl pb-24 lg:pb-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">VOXORA Diagnostics Assistant</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Rule-based diagnostics from your recorded call data. No AI language model is connected.</p>
+        </div>
+        <span id="ai-telemetry-status" class="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-secondary dark:text-dark-secondary">
+          Loading recorded telemetry...
+        </span>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Left: Telemetry-Grounded Chat Interface -->
+        <section class="lg:col-span-7 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">smart_toy</span>
+              <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Rule-based assistant</h2>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Based on saved call records</span>
+          </div>
+
+          <div id="chat-log" class="flex flex-col gap-gutter-md"><p class="font-body text-body-md">Loading your recorded call data…</p></div>
+          <form id="ai-diagnostics-form" class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm">
+            <input id="ai-input" type="text" placeholder="Ask about packet loss, jitter, RTT, or data usage..." class="flex-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue focus:border-electric-blue">
+            <button type="submit" class="px-gutter-md py-2.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Ask</button>
+          </form>
+        </section>
+
+        <!-- Right: Diagnosis Cards & Insights -->
+        <aside class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Network Condition Summary</h2>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container font-label text-label-sm"><span class="w-2 h-2 rounded-full bg-status-good"></span>GOOD</span>
+            </div>
+            <div class="grid grid-cols-3 gap-gutter-sm pt-2 font-mono text-mono-sm tabular-nums">
+              <div><p class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Avg RTT</p><p class="text-mono-md">Not recorded</p></div>
+              <div><p class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Jitter</p><p class="text-mono-md">Not recorded</p></div>
+              <div><p class="text-light-on-surface-variant dark:text-dark-on-surface-variant">Loss</p><p class="text-mono-md">Not recorded</p></div>
+            </div>
+          </article>
+
+          <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+            <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Audio Quality Recommendations</h2>
+            <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary shrink-0" aria-hidden="true">check_circle</span>General tip: if calls sound choppy, choose the Ultra-Low Data profile in Audio Settings.</li>
+              <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary shrink-0" aria-hidden="true">check_circle</span>General tip: high jitter is often reduced by moving closer to your Wi-Fi access point.</li>
+            </ul>
+          </article>
+
+          <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Data Consumption Insight</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">No sample data is displayed. Insights will use your saved VOXORA call records.</p>
+          </article>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-5">
+      <a href="/screens/dashboard.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+        <span>Overview</span>
+      </a>
+      <a href="/screens/calling.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call</span>
+        <span>Call</span>
+      </a>
+      <a href="/screens/analytics.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>
+        <span>Analytics</span>
+      </a>
+      <a href="/screens/privacy.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shield_lock</span>
+        <span>Privacy</span>
+      </a>
+      <a href="/screens/ai-assistant.html" class="flex flex-col items-center gap-1 text-light-primary dark:text-dark-primary font-label text-label-sm">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">smart_toy</span>
+        <span>Voxora AI</span>
+      </a>
+    </nav>
+  </div>
+
+<script src="/screens/call-presence.js"></script>
+<script src="/screens/feature-enhancements.js" defer></script>
+<script src="/screens/account-ui.js" defer></script>
+<script src="/screens/sidebar-consistency.js" defer></script>
+</body></html>

@@ -1,0 +1,1157 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <script src="/config.js"></script>
+  <script src="/screens/prefs.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOXORA — Voice Calling Interface</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-blue': '#527BFF',
+        'teal': '#35D6C3',
+        'deep-navy': '#101827',
+        'status-excellent': '#10B981',
+        'status-good': '#527BFF',
+        'status-weak': '#F59E0B',
+        'status-very-weak': '#EF4444',
+        'light-primary': '#1C50D4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#3F6AEE',
+        'light-on-primary-container': '#FFFBFF',
+        'light-secondary': '#006A60',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#61F6E2',
+        'light-on-secondary-container': '#006F64',
+        'light-tertiary': '#924700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#B75B00',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F5F7FB',
+        'light-on-background': '#101827',
+        'light-surface': '#F5F7FB',
+        'light-surface-dim': '#D2DAEF',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F3FF',
+        'light-surface-container': '#E8EEFF',
+        'light-surface-container-high': '#E0E8FD',
+        'light-surface-container-highest': '#DBE2F8',
+        'light-on-surface': '#101827',
+        'light-surface-variant': '#E0E1F3',
+        'light-on-surface-variant': '#434654',
+        'light-outline': '#6F7180',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#293041',
+        'light-inverse-on-surface': '#ECF0FF',
+        'light-inverse-primary': '#B6C4FF',
+        'dark-primary': '#B6C4FF',
+        'dark-on-primary': '#00277F',
+        'dark-primary-container': '#527BFF',
+        'dark-on-primary-container': '#1D1D1D',
+        'dark-secondary': '#35D6C3',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#00C3B1',
+        'dark-on-secondary-container': '#004A43',
+        'dark-tertiary': '#FFB786',
+        'dark-on-tertiary': '#502400',
+        'dark-tertiary-container': '#DF7414',
+        'dark-on-tertiary-container': '#321400',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1220',
+        'dark-on-background': '#DBE2F8',
+        'dark-surface': '#0B1220',
+        'dark-surface-dim': '#0B1220',
+        'dark-surface-bright': '#31394A',
+        'dark-surface-container-lowest': '#060E1D',
+        'dark-surface-container-low': '#101827',
+        'dark-surface-container': '#18202F',
+        'dark-surface-container-high': '#222A3A',
+        'dark-surface-container-highest': '#2D3545',
+        'dark-on-surface': '#DBE2F8',
+        'dark-surface-variant': '#434654',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434654',
+        'dark-inverse-surface': '#DBE2F8',
+        'dark-inverse-on-surface': '#293041',
+        'dark-inverse-primary': '#1C50D4',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"Sora"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Ubuntu Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;family=Ubuntu:wght@400;500;700&amp;family=Ubuntu+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .wave-bar { transition: height 80ms ease-out, opacity 120ms ease-out; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between p-gutter-md lg:p-gutter-xl max-w-5xl mx-auto">
+
+    <!-- Top Bar: Branding, Active Profile Mode & Theme Toggle -->
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <a id="back-dashboard-link" href="/dashboard" target="_top" aria-label="Back to Dashboard" class="w-10 h-10 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" class="fill-deep-navy dark:fill-dark-surface-container"></rect>
+            <path d="M7 16V16M11.5 11.5V20.5M16 8V24M20.5 11.5V20.5M25 14V18" stroke="#527BFF" stroke-width="2.2" stroke-linecap="round"></path>
+            <circle cx="25" cy="10" r="2.5" fill="#35D6C3"></circle>
+          </svg>
+          <span class="font-display text-title-lg text-light-on-surface dark:text-dark-on-surface">VOXORA</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span id="active-profile-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm">
+          Profile: Loading…
+        </span>
+        <button type="button" aria-label="Toggle theme" class="w-10 h-10 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">contrast</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Call Status Banner -->
+    <div id="network-alert" role="status" class="my-gutter-md mx-auto max-w-xl w-full px-gutter-md py-3 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-status-weak flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-title-lg text-status-weak shrink-0" aria-hidden="true">network_check</span>
+      <p id="network-alert-text" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+        Initializing call signalling…
+      </p>
+    </div>
+
+    <!-- Center Distraction-Free Call Stage -->
+    <main class="flex-1 flex flex-col items-center justify-center gap-gutter-lg py-gutter-md">
+      <div class="flex flex-col items-center gap-gutter-md text-center">
+        <div class="relative">
+          <div id="call-avatar" class="w-32 h-32 lg:w-36 lg:h-36 rounded-full border-2 border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-4xl font-bold bg-light-surface-container dark:bg-dark-surface-container">?</div>
+          <span id="voice-activity-badge" class="absolute bottom-1 right-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span id="voice-activity-dot" class="w-2 h-2 rounded-full bg-status-weak" aria-hidden="true"></span>
+            <span id="voice-activity-text">Waiting</span>
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 id="call-peer-name" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Select a contact to call</h1>
+          <div class="flex items-center justify-center gap-gutter-md">
+            <span id="call-duration" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">00:00</span>
+            <span class="text-light-outline-variant dark:text-dark-outline-variant">·</span>
+            <span id="connection-status" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
+              <span id="status-dot" class="w-2 h-2 rounded-full bg-status-weak" aria-hidden="true"></span>
+              <span id="status-label">WAITING</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Mic-Driven Waveform (reflects actual audio energy / muted state) -->
+      <div id="call-waveform" class="flex items-center justify-center gap-1.5 h-16 px-gutter-lg" aria-label="Live microphone waveform">
+        <span class="wave-bar w-1.5 h-2 rounded-full bg-electric-blue opacity-40"></span>
+        <span class="wave-bar w-1.5 h-2 rounded-full bg-teal opacity-40"></span>
+        <span class="wave-bar w-1.5 h-2 rounded-full bg-electric-blue opacity-40"></span>
+        <span class="wave-bar w-1.5 h-2 rounded-full bg-teal opacity-40"></span>
+        <span class="wave-bar w-1.5 h-2 rounded-full bg-electric-blue opacity-40"></span>
+        <span class="wave-bar w-1.5 h-2 rounded-full bg-teal opacity-40"></span>
+        <span class="wave-bar w-1.5 h-2 rounded-full bg-electric-blue opacity-40"></span>
+        <span class="wave-bar w-1.5 h-2 rounded-full bg-teal opacity-40"></span>
+        <span class="wave-bar w-1.5 h-2 rounded-full bg-electric-blue opacity-40"></span>
+      </div>
+
+      <!-- Compact Network Summary + Expandable Technical Statistics -->
+      <div class="w-full max-w-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+        <button type="button" onclick="toggleStats()" aria-expanded="false" id="stats-toggle" class="w-full px-gutter-lg py-3 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+          <div class="flex flex-wrap items-center gap-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
+            <span>Mode: <strong id="stat-mode">WebRTC Opus</strong></span>
+            <span>Bitrate: <strong id="stat-bitrate">—</strong></span>
+            <span>Data: <strong id="stat-data">0.00 MB</strong></span>
+          </div>
+          <span class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary">
+            <span>Technical Stats</span>
+            <span id="stats-chevron" class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+          </span>
+        </button>
+
+        <div id="stats-panel" class="hidden border-t border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg grid grid-cols-2 sm:grid-cols-3 gap-gutter-md">
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Upload Bitrate</p>
+            <p id="stat-up" class="font-mono text-mono-md tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Download Bitrate</p>
+            <p id="stat-down" class="font-mono text-mono-md tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Data</p>
+            <p id="stat-est" class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary tabular-nums">0.00 MB</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Packet Loss</p>
+            <p id="stat-loss" class="font-mono text-mono-md text-status-weak tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Jitter</p>
+            <p id="stat-jitter" class="font-mono text-mono-md tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Round-Trip Time</p>
+            <p id="stat-rtt" class="font-mono text-mono-md tabular-nums">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shown when user visits /calling directly without ?to= or ?from= -->
+      <div id="no-peer-cta" class="hidden flex items-center gap-gutter-sm">
+        <a href="/contacts" target="_top" class="px-gutter-lg py-2.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Open Contacts to Call</a>
+      </div>
+    </main>
+
+    <!-- Bottom Call Controls -->
+    <footer class="py-gutter-md flex items-center justify-center gap-gutter-md lg:gap-gutter-lg">
+      <button type="button" id="mute-btn" onclick="toggleMute()" aria-label="Mute microphone" class="w-14 h-14 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">
+        <span id="mute-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">mic</span>
+      </button>
+
+      <button type="button" id="speaker-btn" onclick="toggleSpeaker()" aria-label="Toggle speaker" class="w-14 h-14 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">
+        <span id="speaker-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">volume_up</span>
+      </button>
+
+      <a href="/audio-settings" target="_top" aria-label="Audio settings" title="Audio settings" class="w-14 h-14 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">tune</span>
+      </a>
+
+      <button type="button" id="end-call-btn" aria-label="End call" class="px-gutter-lg h-14 rounded-full inline-flex items-center justify-center gap-gutter-sm bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-lg hover:opacity-90">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">call_end</span>
+        <span class="hidden sm:inline">End Call</span>
+      </button>
+    </footer>
+  </div>
+
+  <audio id="remote-audio" autoplay playsinline></audio>
+  <script>
+    const API_BASE = window.VOXORA_API_BASE ||
+      (['localhost', '127.0.0.1'].includes(location.hostname)
+        ? `${location.protocol}//${location.hostname}:8000`
+        : location.origin);
+    const params = new URLSearchParams(location.search);
+    const incoming = params.get('incoming') === '1';
+    const peerId = Number(params.get('from') || params.get('to'));
+    const peerNameHint = params.get('name') || '';
+    const token = localStorage.getItem('voxora_access_token');
+
+    let callEnded = false;
+    let callConnectedAt = null;
+    let socket = null;
+    let pc = null;
+    let localStream = null;
+    let remoteStream = null;
+    let audioSender = null;
+    let muted = false;
+    let speakerEnabled = true;
+    let started = false;
+    let callSeconds = 0;
+    let statsTimer = null;
+    let callRecordId = null;
+    let recordFinalized = false;
+    let totalBytes = 0;
+    let totalBytesSent = 0;
+    let totalBytesReceived = 0;
+    let pendingIceCandidates = [];
+    let connectionTimeout = null;
+    let measuredLoss = 0;
+    let measuredJitter = 0;
+    let measuredRtt = 0;
+    let meterCtx = null;
+    let meterRaf = 0;
+    let ringTimer = null;
+    let signalAttempts = 0;
+
+    const audio = document.getElementById('remote-audio');
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function status(message) {
+      setText('network-alert-text', message);
+      document.getElementById('network-alert')?.classList.remove('hidden');
+    }
+
+    function setStatusBadge(label, level = 'weak') {
+      setText('status-label', label);
+      const dot = document.getElementById('status-dot');
+      if (!dot) return;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        level === 'excellent' ? 'bg-status-excellent'
+          : level === 'good' ? 'bg-status-good'
+            : level === 'very-weak' ? 'bg-status-very-weak'
+              : 'bg-status-weak'
+      );
+    }
+
+    function setVoiceIndicator(label, dotClass) {
+      setText('voice-activity-text', label);
+      const dot = document.getElementById('voice-activity-dot');
+      if (dot) dot.className = `w-2 h-2 rounded-full ${dotClass}`;
+    }
+
+    function updateWaveformBars(level) {
+      const container = document.getElementById('call-waveform');
+      if (!container) return;
+      const bars = [...container.children];
+      const weights = [0.45, 0.72, 0.58, 0.9, 1.0, 0.88, 0.62, 0.75, 0.48];
+      bars.forEach((bar, i) => {
+        if (muted || level <= 0.02) {
+          bar.style.height = '8px';
+          bar.style.opacity = muted ? '0.25' : '0.45';
+        } else {
+          const px = Math.max(8, Math.min(58, Math.round(8 + level * 52 * weights[i % weights.length])));
+          bar.style.height = `${px}px`;
+          bar.style.opacity = '0.95';
+        }
+      });
+    }
+
+    function startVoiceMeter(stream) {
+      stopVoiceMeter();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx || !stream) return;
+      try {
+        meterCtx = new Ctx();
+        const analyser = meterCtx.createAnalyser();
+        analyser.fftSize = 512;
+        meterCtx.createMediaStreamSource(stream).connect(analyser);
+        const buf = new Float32Array(analyser.fftSize);
+        const tick = () => {
+          if (callEnded) return;
+          if (muted) {
+            setVoiceIndicator('Muted', 'bg-status-very-weak');
+            updateWaveformBars(0);
+          } else {
+            analyser.getFloatTimeDomainData(buf);
+            let sum = 0;
+            for (const v of buf) sum += v * v;
+            const rms = Math.sqrt(sum / buf.length);
+            const level = Math.min(1, rms * 7);
+            updateWaveformBars(level);
+            if (level > 0.14) {
+              setVoiceIndicator('Speaking', 'bg-status-excellent');
+            } else {
+              setVoiceIndicator('Listening', 'bg-status-good');
+            }
+          }
+          meterRaf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch {
+        setVoiceIndicator(muted ? 'Muted' : 'Mic Active', 'bg-status-good');
+      }
+    }
+
+    function stopVoiceMeter() {
+      cancelAnimationFrame(meterRaf);
+      meterRaf = 0;
+      if (meterCtx) {
+        meterCtx.close().catch(() => {});
+        meterCtx = null;
+      }
+      updateWaveformBars(0);
+    }
+
+    function getNetworkPreferences() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('voxora_network_settings') || '{}');
+        return {
+          auto: parsed.auto !== false,
+          mode: ['ultra-low', 'balanced', 'enhanced'].includes(parsed.mode) ? parsed.mode : 'ultra-low',
+        };
+      } catch {
+        return { auto: true, mode: 'ultra-low' };
+      }
+    }
+
+    function getTargetBitrate(prefs = getNetworkPreferences()) {
+      const manual = { 'ultra-low': 12000, balanced: 20000, enhanced: 32000 };
+      return manual[prefs.mode] || 12000;
+    }
+
+    function renderActiveProfilePill() {
+      const prefs = getNetworkPreferences();
+      const label = prefs.auto
+        ? `Auto (${prefs.mode})`
+        : `Fixed: ${prefs.mode}`;
+      const turnTest = sessionStorage.getItem('voxora_turn_test') === '1' ? ' · Relay Only' : '';
+      setText('active-profile-pill', `Profile: ${label}${turnTest}`);
+    }
+
+    async function applyOutputDevice() {
+      const savedOut = localStorage.getItem('voxora_audio_output') || '';
+      if (savedOut && 'setSinkId' in HTMLMediaElement.prototype) {
+        try {
+          await audio.setSinkId(savedOut);
+        } catch (err) {
+          console.warn('Could not apply saved speaker output:', err);
+          status('Saved speaker is unavailable; using browser default audio output.');
+        }
+      }
+    }
+
+    async function createCallRecord() {
+      if (callRecordId || !token || !Number.isInteger(peerId) || peerId <= 0) return;
+      try {
+        const response = await fetch(`${API_BASE}/api/call-history`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            peer_id: peerId,
+            direction: incoming ? 'incoming' : 'outgoing',
+            started_at: new Date(callConnectedAt || Date.now()).toISOString(),
+          }),
+        });
+        if (response.status === 401) {
+          window.voxoraClearSession?.();
+          window.voxoraNavigate?.('/authentication');
+          return;
+        }
+        if (!response.ok) throw new Error('Could not create call record');
+        const data = await response.json();
+        callRecordId = data.id;
+      } catch (error) {
+        console.error('Call history start:', error);
+      }
+    }
+
+    async function saveCallRecord(outcome = 'completed', useKeepalive = false) {
+      if (!callRecordId || !token || recordFinalized) return;
+      recordFinalized = true;
+      const id = callRecordId;
+      const payload = {
+        status: outcome,
+        duration_seconds: outcome === 'completed' ? callSeconds : 0,
+        bytes_sent: outcome === 'completed' ? Math.round(totalBytesSent) : 0,
+        bytes_received: outcome === 'completed' ? Math.round(totalBytesReceived) : 0,
+        packet_loss: outcome === 'completed' ? measuredLoss : 0,
+        jitter_ms: outcome === 'completed' ? measuredJitter : 0,
+        rtt_ms: outcome === 'completed' ? measuredRtt : 0,
+      };
+      try {
+        const response = await fetch(`${API_BASE}/api/call-history/${id}`, {
+          method: 'PATCH',
+          keepalive: useKeepalive,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) {
+          recordFinalized = false;
+          throw new Error(`Call history update failed (${response.status})`);
+        }
+        callRecordId = null;
+      } catch (error) {
+        console.error('Call history finish:', error);
+      }
+    }
+
+    async function loadPeerProfile() {
+      if (peerNameHint) {
+        setText('call-peer-name', peerNameHint);
+        setText('call-avatar', peerNameHint.trim().charAt(0).toUpperCase() || '?');
+      }
+      if (!Number.isInteger(peerId) || peerId <= 0 || !token) return;
+      try {
+        const response = await fetch(`${API_BASE}/api/call-profile/${peerId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (response.status === 401) {
+          window.voxoraClearSession?.();
+          window.voxoraNavigate?.('/authentication');
+          return;
+        }
+        if (!response.ok) throw new Error('Could not load caller profile');
+        const profile = await response.json();
+        setText('call-peer-name', profile.name);
+        setText('call-avatar', (profile.name || '?').trim().charAt(0).toUpperCase());
+      } catch (error) {
+        console.error('Call profile:', error);
+        if (!peerNameHint) setText('call-peer-name', 'VOXORA user');
+      }
+    }
+
+    async function connectSocket() {
+      const wsUrl = await window.voxoraGetWsUrl();
+      return new Promise((resolve, reject) => {
+        let authenticated = false;
+        let settled = false;
+
+        socket = new WebSocket(wsUrl);
+
+        const timeout = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          status('VOXORA server authentication timed out. Please retry.');
+          try { socket.close(); } catch {}
+          reject(new Error('WebSocket authentication timeout'));
+        }, 10000);
+
+        socket.onmessage = event => {
+          let message;
+          try {
+            message = JSON.parse(event.data);
+          } catch {
+            return;
+          }
+
+          if (message.type === 'connected' && !authenticated) {
+            authenticated = true;
+            if (!settled) {
+              settled = true;
+              clearTimeout(timeout);
+              resolve();
+            }
+            return;
+          }
+
+          if (!authenticated) return;
+
+          if (message.type === 'error') {
+            status('Signalling error: ' + (message.message || 'Unknown error'));
+          }
+
+          handleMessage(message);
+        };
+
+        socket.onerror = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            reject(new Error('WebSocket connection failed'));
+          }
+        };
+
+        socket.onclose = event => {
+          clearTimeout(timeout);
+          if (!settled) {
+            settled = true;
+            reject(new Error(`WebSocket closed before authentication (${event.code})`));
+          } else if (authenticated && started && !callEnded && event.code !== 4001 && event.code !== 4401) {
+            reconnectSignalling();
+          }
+        };
+      });
+    }
+
+    async function reconnectSignalling() {
+      if (callEnded) return;
+      if (signalAttempts >= 4) {
+        status('Signalling connection lost. Audio may continue, but ending the call may not reach the other user.');
+        return;
+      }
+      signalAttempts += 1;
+      status(`Signalling connection lost. Reconnecting (${signalAttempts}/4)...`);
+      await new Promise(r => setTimeout(r, 1000 * signalAttempts));
+      if (callEnded) return;
+      try {
+        await connectSocket();
+        signalAttempts = 0;
+        status('Signalling connection restored.');
+      } catch {
+        reconnectSignalling();
+      }
+    }
+
+    const clearRing = () => { clearTimeout(ringTimer); ringTimer = null; };
+
+    function send(type, payload = {}) {
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ type, to: peerId, payload }));
+      }
+    }
+
+    async function applyAudioBitrate(bitrate) {
+      if (!audioSender) return;
+      try {
+        const params = audioSender.getParameters();
+        if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+        if (params.encodings[0].maxBitrate === bitrate) return;
+        params.encodings[0].maxBitrate = bitrate;
+        await audioSender.setParameters(params);
+      } catch (error) {
+        console.warn('Browser could not apply audio bitrate cap:', error);
+      }
+    }
+
+    async function setupPeer() {
+      pendingIceCandidates = [];
+      let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+      try {
+        const configResponse = await fetch(`${API_BASE}/api/call-config`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (configResponse.ok) {
+          const config = await configResponse.json();
+          if (Array.isArray(config.ice_servers) && config.ice_servers.length) {
+            iceServers = config.ice_servers;
+          }
+        }
+      } catch (error) {
+        console.warn('Using fallback STUN configuration:', error);
+      }
+
+      const turnTestRequested = new URLSearchParams(window.location.search).get('turnTest') === '1';
+      if (turnTestRequested) sessionStorage.setItem('voxora_turn_test', '1');
+      const turnTestMode = turnTestRequested || sessionStorage.getItem('voxora_turn_test') === '1';
+      renderActiveProfilePill();
+
+      pc = new RTCPeerConnection({
+        iceServers,
+        iceTransportPolicy: turnTestMode ? 'relay' : 'all',
+      });
+
+      clearTimeout(connectionTimeout);
+      connectionTimeout = setTimeout(() => {
+        if (pc && pc.connectionState !== 'connected' && !callEnded) {
+          status('Connection timed out. Direct P2P may require a TURN server on restrictive networks.');
+          if (!callConnectedAt) {
+            stopCall(true, 'failed');
+          }
+        }
+      }, 35000);
+
+      pc.oniceconnectionstatechange = () => {
+        scheduleIceRecovery();
+      };
+
+      remoteStream = new MediaStream();
+      audio.srcObject = remoteStream;
+      await applyOutputDevice();
+
+      pc.ontrack = event => {
+        event.streams[0].getTracks().forEach(track => remoteStream.addTrack(track));
+        audio.play().catch(() => status('Tap the page to enable remote audio.'));
+      };
+
+      pc.onicecandidate = event => {
+        if (event.candidate) send('ice', event.candidate);
+      };
+
+      pc.onconnectionstatechange = () => {
+        const state = pc.connectionState;
+        if (state === 'connected') {
+          setStatusBadge('CONNECTED', 'excellent');
+          clearTimeout(connectionTimeout);
+          if (!callConnectedAt) {
+            callConnectedAt = Date.now();
+            startDuration();
+            createCallRecord();
+          }
+          status('Voice call connected. Live network statistics are active.');
+          document.getElementById('network-alert')?.classList.add('hidden');
+          startStats();
+        } else if (state === 'failed') {
+          setStatusBadge('FAILED', 'very-weak');
+          if (!callConnectedAt) {
+            status('WebRTC connection failed. A TURN server may be needed on this network.');
+            stopCall(true, 'failed');
+          } else {
+            status('Connection interrupted. Trying to reconnect...');
+          }
+        } else if (state === 'disconnected') {
+          setStatusBadge('WEAK', 'weak');
+          status('Connection interrupted. Trying to reconnect...');
+        } else {
+          setStatusBadge(state.toUpperCase(), 'good');
+        }
+      };
+
+      let proc = {};
+      try { proc = JSON.parse(localStorage.getItem('voxora_audio_processing') || '{}'); } catch {}
+      const base = {
+        echoCancellation: proc.echoCancellation !== false,
+        noiseSuppression: proc.noiseSuppression !== false,
+        autoGainControl: proc.autoGainControl !== false,
+      };
+      let savedMic = '';
+      try { savedMic = localStorage.getItem('voxora_audio_input') || ''; } catch {}
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: savedMic ? { ...base, deviceId: { exact: savedMic } } : base,
+          video: false,
+        });
+      } catch (error) {
+        if (savedMic && ['OverconstrainedError', 'NotFoundError'].includes(error.name)) {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: base, video: false });
+          status('Your selected microphone is unavailable. Using the default microphone.');
+        } else if (error.name === 'NotAllowedError') {
+          throw new Error('Microphone permission was denied. Allow microphone access and retry.');
+        } else if (error.name === 'NotFoundError') {
+          throw new Error('No microphone was found. Connect one and retry.');
+        } else {
+          throw error;
+        }
+      }
+
+      startVoiceMeter(localStream);
+      localStream.getTracks().forEach(track => {
+        const sender = pc.addTrack(track, localStream);
+        if (track.kind === 'audio') audioSender = sender;
+      });
+      await applyAudioBitrate(getTargetBitrate());
+    }
+
+    async function recoverIceConnection() {
+      const connection = pc;
+      if (!connection || !started || incoming) return;
+      if (!['disconnected', 'failed'].includes(connection.iceConnectionState)) return;
+      if (connection.signalingState !== 'stable') return;
+
+      const attempts = connection.__voxoraIceRestartAttempts || 0;
+      if (attempts >= 2) {
+        status('Automatic reconnection attempts exhausted.');
+        return;
+      }
+      connection.__voxoraIceRestartAttempts = attempts + 1;
+
+      try {
+        status(`Network interrupted. Reconnecting (${attempts + 1}/2)...`);
+        const offer = await connection.createOffer({ iceRestart: true });
+        await connection.setLocalDescription(offer);
+        send('offer', connection.localDescription);
+      } catch (error) {
+        console.error('VOXORA ICE restart failed:', error);
+      }
+    }
+
+    function scheduleIceRecovery() {
+      const connection = pc;
+      if (!connection || !started || incoming) return;
+      const state = connection.iceConnectionState;
+      if (state === 'connected' || state === 'completed') {
+        clearTimeout(connection.__voxoraIceRecoveryTimer);
+        return;
+      }
+      if (state !== 'disconnected' && state !== 'failed') return;
+      clearTimeout(connection.__voxoraIceRecoveryTimer);
+      connection.__voxoraIceRecoveryTimer = setTimeout(() => {
+        if (pc !== connection || !started) return;
+        recoverIceConnection();
+      }, state === 'failed' ? 0 : 5000);
+    }
+
+    async function applyRemoteDescription(description) {
+      await pc.setRemoteDescription(new RTCSessionDescription(description));
+      const queued = pendingIceCandidates;
+      pendingIceCandidates = [];
+      for (const candidate of queued) {
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch (error) {
+          console.warn('Queued ICE candidate failed:', error);
+        }
+      }
+    }
+
+    async function handleMessage(message) {
+      try {
+        if (message.type === 'ringing') {
+          setStatusBadge('RINGING', 'good');
+          status('Calling user… waiting for answer.');
+          clearRing();
+          ringTimer = setTimeout(() => {
+            if (started || callEnded) return;
+            status('No answer. The call was not picked up.');
+            stopCall(true, 'missed');
+          }, 45000);
+        }
+
+        if (message.type === 'offline') {
+          setStatusBadge('OFFLINE', 'very-weak');
+          status('This user is offline right now.');
+          stopCall(false, 'failed');
+        }
+
+        if (message.type === 'busy') {
+          setStatusBadge('BUSY', 'weak');
+          status('This user is currently on another call.');
+          stopCall(false, 'failed');
+        }
+
+        if (message.type === 'rejected') {
+          clearRing();
+          setStatusBadge('DECLINED', 'weak');
+          status('The other user declined your call.');
+          stopCall(false, 'rejected');
+        }
+
+        if (message.type === 'accepted') {
+          clearRing();
+          setStatusBadge('CONNECTING', 'good');
+          status('Call accepted. Establishing audio connection...');
+        }
+
+        if (message.type === 'ready' && !incoming && !started) {
+          await startOffer();
+        }
+
+        if (message.type === 'offer') {
+          await applyRemoteDescription(message.payload);
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          send('answer', pc.localDescription);
+        }
+
+        if (message.type === 'answer') {
+          await applyRemoteDescription(message.payload);
+        }
+
+        if (message.type === 'ice' && message.payload) {
+          if (!pc || !pc.remoteDescription) {
+            pendingIceCandidates.push(message.payload);
+          } else {
+            try {
+              await pc.addIceCandidate(new RTCIceCandidate(message.payload));
+            } catch (error) {
+              console.warn('ICE candidate:', error);
+            }
+          }
+        }
+
+        if (message.type === 'hangup') {
+          clearRing();
+          status('The other user ended the call.');
+          stopCall(false, callConnectedAt ? 'completed' : 'cancelled');
+        }
+
+        if (message.type === 'peer_disconnected') {
+          clearRing();
+          status('The other user disconnected.');
+          stopCall(false, callConnectedAt ? 'completed' : 'failed');
+        }
+      } catch (error) {
+        console.error(error);
+        status('Call setup error: ' + error.message);
+      }
+    }
+
+    async function startOffer() {
+      if (started) return;
+      started = true;
+      await setupPeer();
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      send('offer', pc.localDescription);
+    }
+
+    function startDuration() {
+      clearInterval(window.callClock);
+      window.callClock = setInterval(() => {
+        callSeconds++;
+        const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const secs = String(callSeconds % 60).padStart(2, '0');
+        setText('call-duration', `${mins}:${secs}`);
+      }, 1000);
+    }
+
+    let previousSent = 0;
+    let previousReceived = 0;
+    let previousTime = 0;
+
+    async function sampleStatsOnce() {
+      if (!pc) return;
+      try {
+        const reports = await pc.getStats();
+        let sent = 0;
+        let received = 0;
+        let lost = 0;
+        let packets = 0;
+        let jitter = 0;
+        let rtt = 0;
+
+        reports.forEach(report => {
+          const isAudio = (report.kind || report.mediaType) === 'audio';
+          if (report.type === 'outbound-rtp' && isAudio) {
+            sent += report.bytesSent || 0;
+          }
+          if (report.type === 'inbound-rtp' && isAudio) {
+            received += report.bytesReceived || 0;
+            lost += Math.max(0, report.packetsLost || 0);
+            packets += report.packetsReceived || 0;
+            jitter = report.jitter || jitter;
+          }
+          if (report.type === 'candidate-pair' && report.state === 'succeeded' && report.nominated) {
+            rtt = report.currentRoundTripTime || rtt;
+          }
+        });
+
+        const now = Date.now();
+        const elapsed = previousTime ? (now - previousTime) / 1000 : 0;
+        const uploadKbps = elapsed > 0 ? Math.max(0, (sent - previousSent) * 8 / elapsed / 1000) : 0;
+        const downloadKbps = elapsed > 0 ? Math.max(0, (received - previousReceived) * 8 / elapsed / 1000) : 0;
+
+        previousSent = sent;
+        previousReceived = received;
+        previousTime = now;
+
+        totalBytesSent = sent;
+        totalBytesReceived = received;
+        totalBytes = sent + received;
+
+        measuredLoss = packets + lost ? (lost / (packets + lost) * 100) : 0;
+        measuredJitter = jitter * 1000;
+        measuredRtt = rtt * 1000;
+
+        const prefs = getNetworkPreferences();
+        if (prefs.auto) {
+          const adaptive = measuredLoss > 5 || measuredJitter > 40 || measuredRtt > 300
+            ? 12000
+            : measuredLoss > 2 || measuredJitter > 25 || measuredRtt > 180
+              ? 20000
+              : 32000;
+          await applyAudioBitrate(adaptive);
+          setText('stat-mode', 'Adaptive Opus');
+        } else {
+          await applyAudioBitrate(getTargetBitrate(prefs));
+          setText('stat-mode', `Fixed (${prefs.mode})`);
+        }
+
+        const mb = (totalBytes / 1048576).toFixed(2);
+        const loss = measuredLoss.toFixed(1);
+
+        setText('stat-bitrate', (uploadKbps + downloadKbps).toFixed(1) + ' kbps');
+        setText('stat-up', uploadKbps.toFixed(1) + ' kbps');
+        setText('stat-down', downloadKbps.toFixed(1) + ' kbps');
+        setText('stat-data', mb + ' MB');
+        setText('stat-est', mb + ' MB');
+        setText('stat-loss', loss + '%');
+        setText('stat-jitter', measuredJitter.toFixed(0) + ' ms');
+        setText('stat-rtt', measuredRtt.toFixed(0) + ' ms');
+
+        if (measuredLoss > 5 || measuredRtt > 300) {
+          setStatusBadge('WEAK', 'weak');
+        } else {
+          setStatusBadge('CONNECTED', 'excellent');
+        }
+      } catch (error) {
+        console.warn('VOXORA stats collection failed:', error);
+      }
+    }
+
+    function startStats() {
+      clearInterval(statsTimer);
+      previousSent = 0;
+      previousReceived = 0;
+      previousTime = 0;
+      sampleStatsOnce();
+      statsTimer = setInterval(sampleStatsOnce, 2000);
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      if (localStream) localStream.getAudioTracks().forEach(track => { track.enabled = !muted; });
+      setText('mute-icon', muted ? 'mic_off' : 'mic');
+      document.getElementById('mute-btn')?.setAttribute('aria-label', muted ? 'Unmute microphone' : 'Mute microphone');
+      if (muted) setVoiceIndicator('Muted', 'bg-status-very-weak');
+    }
+
+    function toggleSpeaker() {
+      speakerEnabled = !speakerEnabled;
+      audio.muted = !speakerEnabled;
+      setText('speaker-icon', speakerEnabled ? 'volume_up' : 'volume_off');
+    }
+
+    function toggleStats() {
+      const panel = document.getElementById('stats-panel');
+      const hidden = panel.classList.toggle('hidden');
+      document.getElementById('stats-toggle')?.setAttribute('aria-expanded', String(!hidden));
+      setText('stats-chevron', hidden ? 'expand_more' : 'expand_less');
+    }
+
+    async function stopCall(notify = true, explicitOutcome = null) {
+      if (callEnded) return;
+      callEnded = true;
+      started = false;
+      clearRing();
+
+      await sampleStatsOnce();
+      const outcome = explicitOutcome || (callConnectedAt ? 'completed' : 'cancelled');
+      await saveCallRecord(outcome, false);
+
+      if (notify && socket && socket.readyState === WebSocket.OPEN) {
+        try {
+          socket.send(JSON.stringify({ type: 'hangup', to: peerId }));
+          await new Promise(resolve => setTimeout(resolve, 200));
+        } catch (error) {
+          console.warn('Hangup delivery:', error);
+        }
+      }
+
+      clearInterval(statsTimer);
+      clearInterval(window.callClock);
+      clearTimeout(connectionTimeout);
+      pendingIceCandidates = [];
+      stopVoiceMeter();
+
+      if (pc) {
+        pc.ontrack = null;
+        pc.onicecandidate = null;
+        pc.onconnectionstatechange = null;
+        pc.close();
+      }
+
+      if (localStream) {
+        localStream.getTracks().forEach(track => {
+          track.enabled = false;
+          track.stop();
+        });
+      }
+
+      if (remoteStream) remoteStream.getTracks().forEach(track => track.stop());
+      if (audio) {
+        audio.pause();
+        audio.srcObject = null;
+      }
+
+      pc = null;
+      audioSender = null;
+      localStream = null;
+      remoteStream = null;
+
+      if (socket && socket.readyState < WebSocket.CLOSING) socket.close();
+
+      setStatusBadge('ENDED', 'weak');
+      setVoiceIndicator('Ended', 'bg-status-weak');
+      status(`Call ended (${outcome}). Returning to dashboard…`);
+
+      setTimeout(() => {
+        if (typeof window.voxoraNavigate === 'function') {
+          window.voxoraNavigate('/dashboard');
+        } else {
+          window.top.location.href = '/dashboard';
+        }
+      }, 1000);
+    }
+
+    async function startCall() {
+      if (!token) {
+        window.voxoraNavigate?.('/authentication');
+        return;
+      }
+      if (!Number.isInteger(peerId) || peerId <= 0) {
+        status('No contact selected. Choose a contact to start a call.');
+        setStatusBadge('IDLE', 'weak');
+        document.getElementById('no-peer-cta')?.classList.remove('hidden');
+        document.getElementById('end-call-btn')?.classList.add('hidden');
+        return;
+      }
+
+      try {
+        await createCallRecord();
+        await connectSocket();
+
+        if (incoming) {
+          await setupPeer();
+          started = true;
+          send('accepted');
+          send('ready');
+          setStatusBadge('JOINING', 'good');
+          status('Joining incoming call...');
+        } else {
+          send('call');
+          setStatusBadge('CALLING', 'good');
+          status('Calling...');
+        }
+      } catch (error) {
+        status(error?.message || 'Unable to connect to call signalling.');
+        setStatusBadge('ERROR', 'very-weak');
+        await saveCallRecord('failed', false);
+        console.error(error);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderActiveProfilePill();
+      document.getElementById('end-call-btn')?.addEventListener('click', () => stopCall(true));
+      document.getElementById('back-dashboard-link')?.addEventListener('click', event => {
+        if (!callEnded && (started || callRecordId)) {
+          event.preventDefault();
+          stopCall(true);
+        }
+      });
+      loadPeerProfile();
+      startCall();
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (!callEnded) {
+        saveCallRecord(callConnectedAt ? 'completed' : 'cancelled', true);
+        if (socket && socket.readyState === WebSocket.OPEN && peerId) {
+          socket.send(JSON.stringify({ type: 'hangup', to: peerId }));
+        }
+      }
+      stopVoiceMeter();
+      if (localStream) localStream.getTracks().forEach(track => track.stop());
+      if (pc) pc.close();
+    });
+  </script>
+</body></html>
