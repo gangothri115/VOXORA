@@ -114,6 +114,220 @@
       });
     }
 
+    // ---------------------------------------------------------------------
+    // Phone/tablet compact home: search, favourites, recent calls (real data only).
+    // Not run on desktop widths, so the laptop dashboard is untouched.
+    // ---------------------------------------------------------------------
+    const compactMq = window.matchMedia('(max-width: 1023.98px)');
+    let compactStarted = false;
+
+    function startCall(userId, name) {
+      if (!localStorage.getItem('voxora_access_token')) {
+        window.voxoraNavigate?.('/authentication');
+        return;
+      }
+      if (!userId) return;
+      sessionStorage.setItem('voxora_call_target_id', String(userId));
+      sessionStorage.setItem('voxora_call_target_name', name);
+      const target = `/calling?to=${encodeURIComponent(userId)}&name=${encodeURIComponent(name)}`;
+      if (typeof window.voxoraNavigate === 'function') window.voxoraNavigate(target);
+      else window.top.location.href = target;
+    }
+
+    const callButton = (userId, name) => {
+      const a = document.createElement('a');
+      a.href = `/calling?to=${encodeURIComponent(userId)}&name=${encodeURIComponent(name)}`;
+      a.target = '_top';
+      a.className = 'voxora-action voxora-action-primary';
+      a.setAttribute('aria-label', `Voice call ${name}`);
+      a.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">call</span><span>Voice Call</span>';
+      a.addEventListener('click', event => {
+        event.preventDefault();
+        startCall(userId, name);
+      });
+      return a;
+    };
+
+    const linkButton = (href, label, icon) => {
+      const a = document.createElement('a');
+      a.href = href;
+      a.target = '_top';
+      a.className = 'voxora-action';
+      const i = document.createElement('span');
+      i.className = 'material-symbols-outlined';
+      i.setAttribute('aria-hidden', 'true');
+      i.textContent = icon;
+      const t = document.createElement('span');
+      t.textContent = label;
+      a.append(i, t);
+      return a;
+    };
+
+    const detailLine = (label, value) => {
+      const p = document.createElement('p');
+      p.className = 'voxora-detail';
+      const l = document.createElement('span');
+      l.className = 'voxora-detail-label';
+      l.textContent = label;
+      const v = document.createElement('span');
+      v.textContent = value;
+      p.append(l, v);
+      return p;
+    };
+
+    const actionsWrap = (...nodes) => {
+      const div = document.createElement('div');
+      div.className = 'voxora-actions';
+      nodes.forEach(n => n && div.appendChild(n));
+      return div;
+    };
+
+    const emptyNote = (container, text, linkHref, linkLabel) => {
+      container.replaceChildren();
+      const p = document.createElement('p');
+      p.className = 'voxora-empty';
+      p.textContent = text;
+      container.appendChild(p);
+      if (linkHref) {
+        const a = document.createElement('a');
+        a.href = linkHref;
+        a.target = '_top';
+        a.className = 'voxora-link';
+        a.textContent = linkLabel;
+        container.appendChild(a);
+      }
+    };
+
+    function contactRow(contact, prefix) {
+      const bits = [contact.category];
+      if (contact.priority) bits.push('Priority');
+      if (contact.emergency) bits.push('Emergency');
+      const details = [
+        detailLine('VOXORA ID', contact.voxora_id || '—'),
+        detailLine('Category', bits.join(' · ')),
+        actionsWrap(
+          contact.user_id ? callButton(contact.user_id, contact.name) : null,
+          linkButton('/contacts', 'Manage in Contacts', 'contacts')
+        ),
+      ];
+      return window.voxoraRows.makeRow({
+        key: `${prefix}:${contact.id}`,
+        name: contact.name,
+        subtitle: contact.voxora_id,
+        detailNodes: details,
+      });
+    }
+
+    function callRow(call, index) {
+      const name = call.peer_name || 'VOXORA contact';
+      const when = call.started_at ? new Date(call.started_at).toLocaleString() : 'Date unavailable';
+      const secs = Number(call.duration_seconds || 0);
+      const status = call.status || 'completed';
+      const details = [
+        detailLine('Status', status.charAt(0).toUpperCase() + status.slice(1)),
+        detailLine('Direction', call.direction || 'Call'),
+        detailLine('Started', when),
+        detailLine('Duration', `${Math.floor(secs / 60)}m ${secs % 60}s`),
+        detailLine('Data used', `${Number(call.data_mb || 0).toFixed(3)} MB`),
+        actionsWrap(
+          call.peer_id ? callButton(call.peer_id, name) : null,
+          linkButton('/analytics', 'Call analytics', 'monitoring')
+        ),
+      ];
+      const day = call.started_at ? new Date(call.started_at).toLocaleDateString() : '';
+      return window.voxoraRows.makeRow({
+        key: `recent:${call.id ?? index}`,
+        name,
+        subtitle: `${call.direction || 'Call'} · ${status}${day ? ` · ${day}` : ''}`,
+        detailNodes: details,
+      });
+    }
+
+    async function startCompactHome() {
+      if (compactStarted || !window.voxoraRows) return;
+      const root = document.getElementById('voxora-compact-home');
+      if (!root) return;
+      compactStarted = true;
+
+      const favsList = document.getElementById('home-favs-list');
+      const recentsList = document.getElementById('home-recents-list');
+      const resultsBox = document.getElementById('home-results');
+      const resultsList = document.getElementById('home-results-list');
+      const favsBox = document.getElementById('home-favs');
+      const searchInput = document.getElementById('home-search');
+
+      let contacts = null; // null = failed to load
+      let history = null;
+
+      const [c, h] = await Promise.allSettled([
+        request('/api/contacts'),
+        request('/api/call-history?limit=10'),
+      ]);
+      if (c.status === 'fulfilled' && Array.isArray(c.value)) contacts = c.value;
+      if (h.status === 'fulfilled' && Array.isArray(h.value)) history = h.value;
+
+      const matches = (text, q) => String(text || '').toLowerCase().includes(q);
+
+      function renderAll() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        const searching = q.length > 0;
+
+        favsBox.hidden = searching;
+        if (!searching) {
+          if (contacts === null) {
+            emptyNote(favsList, 'Could not load favourites.');
+          } else {
+            const favs = contacts.filter(x => x.favorite).slice(0, 5);
+            if (!favs.length) {
+              emptyNote(favsList, 'No favourites yet. Star a contact to pin it here.', '/contacts', 'Open Contacts');
+            } else {
+              favsList.replaceChildren(...favs.map(x => contactRow(x, 'fav')));
+            }
+          }
+        }
+
+        resultsBox.hidden = !searching;
+        if (searching) {
+          if (contacts === null) {
+            emptyNote(resultsList, 'Could not load contacts.');
+          } else {
+            const found = contacts.filter(x =>
+              matches(x.name, q) || matches(x.voxora_id, q) || matches(x.category, q));
+            if (!found.length) emptyNote(resultsList, 'No matching contacts.');
+            else resultsList.replaceChildren(...found.map(x => contactRow(x, 'result')));
+          }
+        }
+
+        if (history === null) {
+          emptyNote(recentsList, 'Could not load recent calls.');
+        } else {
+          const list = history
+            .filter(x => !searching || matches(x.peer_name, q))
+            .slice(0, searching ? 10 : 6);
+          if (!list.length) {
+            emptyNote(recentsList, searching ? 'No matching calls.' : 'No calls recorded yet.');
+          } else {
+            recentsList.replaceChildren(...list.map((x, i) => callRow(x, i)));
+          }
+        }
+      }
+
+      searchInput.addEventListener('input', renderAll);
+      renderAll();
+    }
+
+    const usageToggle = document.getElementById('voxora-usage-toggle');
+    if (usageToggle) {
+      usageToggle.addEventListener('click', () => {
+        const open = usageToggle.getAttribute('aria-expanded') !== 'true';
+        usageToggle.setAttribute('aria-expanded', String(open));
+        document.querySelectorAll('.voxora-usage-collapsible').forEach(el => el.classList.toggle('is-open', open));
+      });
+    }
+
+    if (compactMq.matches) startCompactHome();
+    compactMq.addEventListener('change', e => { if (e.matches) startCompactHome(); });
+
     try {
       const end = formatDayKey(new Date());
       const startDt = new Date();

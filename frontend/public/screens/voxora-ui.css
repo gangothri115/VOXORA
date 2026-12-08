@@ -398,3 +398,141 @@ html.dark body:has(#call-avatar) footer { background: #0B1220; }
 @media (pointer: coarse) {
   main button, main a[data-component-type="button"], main [role="tab"] { min-height: 40px; }
 }
+
+/* ==========================================================================
+   Phone / tablet compact layout (<1024px). Everything below is scoped to the
+   media query or to elements that are hidden by default, so desktop is unchanged.
+   ========================================================================== */
+:root {
+  --vx-surface: #ffffff;
+  --vx-border: #C4C5D7;
+  --vx-text: #101827;
+  --vx-muted: #434654;
+  --vx-primary: #1C50D4;
+  --vx-on-primary: #ffffff;
+  --vx-tint: rgba(127, 140, 170, 0.14);
+}
+html.dark {
+  --vx-surface: #101827;
+  --vx-border: #434654;
+  --vx-text: #DBE2F8;
+  --vx-muted: #A9B2C9;
+  --vx-primary: #B6C4FF;
+  --vx-on-primary: #00277F;
+}
+
+/* Desktop: the details wrapper must not alter the original card layout */
+.voxora-card-details { display: contents; }
+
+/* Hidden on desktop */
+.voxora-compact-only,
+.voxora-row-toggle,
+.voxora-usage-toggle { display: none; }
+
+@media (max-width: 1023.98px) {
+  .voxora-desktop-only { display: none !important; }
+  .voxora-usage-collapsible:not(.is-open) { display: none !important; }
+
+  /* ---- Home ---- */
+  #voxora-welcome { font-size: 22px; line-height: 28px; }
+  #voxora-welcome + p { display: none; }
+
+  #voxora-compact-home {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .voxora-block { display: flex; flex-direction: column; gap: 8px; }
+  .voxora-block[hidden] { display: none; }
+  .voxora-block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .voxora-block-title { margin: 0; font-size: 16px; font-weight: 600; color: var(--vx-text); }
+  .voxora-link {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px;
+    color: var(--vx-primary); font-size: 14px; font-weight: 500; text-decoration: none;
+  }
+  .voxora-empty { margin: 0; padding: 14px 4px; color: var(--vx-muted); font-size: 14px; }
+
+  .voxora-search {
+    position: relative; display: flex; align-items: center;
+    background: var(--vx-surface); border: 1px solid var(--vx-border); border-radius: 9999px;
+  }
+  .voxora-search > .material-symbols-outlined { position: absolute; left: 14px; color: var(--vx-muted); pointer-events: none; }
+  .voxora-search input {
+    width: 100%; min-height: 48px; padding: 0 16px 0 46px; border: 0; background: transparent;
+    color: var(--vx-text); font-size: 16px !important; border-radius: 9999px; outline-offset: 2px;
+  }
+
+  /* ---- Expandable rows ---- */
+  .voxora-list {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--vx-surface); border: 1px solid var(--vx-border); border-radius: 14px;
+  }
+  .voxora-list > .voxora-row + .voxora-row { border-top: 1px solid var(--vx-border); }
+  .voxora-list > .voxora-empty { padding: 14px 16px; }
+  .voxora-list > .voxora-link { padding: 0 16px; }
+
+  .voxora-row-toggle {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 60px;
+    padding: 8px 12px; margin: 0; border: 0; background: transparent; color: var(--vx-text);
+    text-align: left; cursor: pointer; font: inherit;
+  }
+  .voxora-row-toggle:hover { background: var(--vx-tint); }
+  .voxora-avatar {
+    flex: 0 0 40px; width: 40px; height: 40px; border-radius: 9999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--vx-primary); color: var(--vx-on-primary); font-weight: 700; font-size: 14px;
+  }
+  .voxora-row-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .voxora-row-name {
+    font-size: 16px; font-weight: 500; line-height: 22px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .voxora-row-sub {
+    font-size: 13px; line-height: 18px; color: var(--vx-muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .voxora-chevron { flex: 0 0 auto; color: var(--vx-muted); transition: transform 150ms ease-out; }
+  .voxora-row.is-open > .voxora-row-toggle .voxora-chevron,
+  .voxora-row.is-open .voxora-row-toggle .voxora-chevron,
+  .voxora-usage-toggle[aria-expanded="true"] .voxora-chevron { transform: rotate(180deg); }
+
+  .voxora-row:not(.is-open) > .voxora-row-details { display: none !important; }
+  .voxora-row-details {
+    display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px 64px;
+    color: var(--vx-text); font-size: 14px;
+  }
+  .voxora-detail { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; overflow-wrap: anywhere; }
+  .voxora-detail-label { min-width: 84px; color: var(--vx-muted); }
+  .voxora-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+  .voxora-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--vx-border);
+    color: var(--vx-text); text-decoration: none; font-size: 14px; font-weight: 500; background: transparent;
+  }
+  .voxora-action-primary { background: var(--vx-primary); color: var(--vx-on-primary); border-color: transparent; }
+
+  .voxora-usage-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; min-height: 52px; padding: 0 16px; cursor: pointer;
+    background: var(--vx-surface); border: 1px solid var(--vx-border); border-radius: 14px;
+    color: var(--vx-text); font-size: 15px; font-weight: 500; text-align: left;
+  }
+
+  /* ---- Contacts screen: single column of collapsed rows ---- */
+  #contacts-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
+  .contact-card.voxora-row { padding: 0 !important; gap: 0 !important; justify-content: flex-start; height: auto; overflow: hidden; }
+  .contact-card.voxora-row > div:first-child { align-items: center; gap: 0; padding-right: 4px; }
+  .contact-card.voxora-row > div:first-child > .voxora-row-toggle { flex: 1 1 auto; }
+  .contact-card [aria-label$="avourite"] {
+    flex: 0 0 auto; display: inline-flex !important; align-items: center; justify-content: center;
+    box-sizing: border-box !important; width: 44px !important; height: 44px !important;
+  }
+  .contact-card .voxora-card-details { display: flex; flex-direction: column; padding: 12px 16px 16px; gap: 12px; border-top: 1px solid var(--vx-border); }
+  .contact-card .voxora-card-details > div:last-child { border-top: 0; padding-top: 0; flex-wrap: wrap; }
+  .contact-card .voxora-card-details button,
+  .contact-card .voxora-card-details a { min-height: 44px; font-size: 14px; padding-left: 14px; padding-right: 14px; }
+  .contact-card .voxora-card-details a { display: inline-flex; align-items: center; justify-content: center; }
+}

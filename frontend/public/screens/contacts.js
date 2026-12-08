@@ -208,6 +208,44 @@
     }
   }
 
+  // Phone/tablet: collapse each card to a tappable name row. Desktop CSS ignores all of this
+  // (toggle hidden, details always visible), so the desktop layout is unchanged.
+  function makeCompactCard(card, contact) {
+    const header = card.firstElementChild;
+    if (!header || !window.voxoraRows) return;
+    const identity = header.firstElementChild;
+    if (!identity) return;
+
+    const bits = [contact.category];
+    if (contact.priority) bits.push('Priority');
+    if (contact.emergency) bits.push('Emergency');
+    const row = window.voxoraRows.makeRow({
+      key: `contact:${contact.id}`,
+      name: contact.name,
+      subtitle: contact.voxora_id,
+      detailNodes: [],
+    });
+    const toggle = row.querySelector('.voxora-row-toggle');
+    const panel = row.querySelector('.voxora-row-details');
+    toggle.setAttribute('aria-label', `${contact.name}, ${bits.join(', ')}`);
+
+    identity.classList.add('voxora-desktop-only');
+    header.insertBefore(toggle, identity);
+
+    // Everything after the header (badges + footer with Voice Call / Edit / etc.) becomes the details panel.
+    panel.classList.add('voxora-card-details');
+    while (header.nextSibling) panel.appendChild(header.nextSibling);
+    card.appendChild(panel);
+    panel.id = toggle.getAttribute('aria-controls');
+
+    card.classList.add('voxora-row');
+    card.dataset.rowKey = `contact:${contact.id}`;
+    if (window.voxoraOpenRowKey === card.dataset.rowKey) {
+      card.classList.add('is-open');
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+  }
+
   function render() {
     grid.replaceChildren();
 
@@ -379,6 +417,7 @@
         });
       }
 
+      makeCompactCard(card, contact);
       grid.appendChild(card);
     });
 

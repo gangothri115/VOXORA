@@ -190,8 +190,42 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
+      <!-- Phone/tablet compact home (hidden on desktop; populated from real account data by dashboard.js) -->
+      <div id="voxora-compact-home" class="voxora-compact-only">
+        <div class="voxora-search">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input id="home-search" type="search" autocomplete="off" aria-label="Search contacts and recent calls" placeholder="Search contacts and recent calls">
+        </div>
+
+        <div id="home-results" class="voxora-block" hidden>
+          <h2 class="voxora-block-title">Contacts</h2>
+          <div id="home-results-list" class="voxora-list"></div>
+        </div>
+
+        <div id="home-favs" class="voxora-block">
+          <div class="voxora-block-head">
+            <h2 class="voxora-block-title">Favourites</h2>
+            <a href="/contacts#favourites" target="_top" class="voxora-link">All favourites</a>
+          </div>
+          <div id="home-favs-list" class="voxora-list"><p class="voxora-empty">Loading favourites…</p></div>
+        </div>
+
+        <div id="home-recents" class="voxora-block">
+          <div class="voxora-block-head">
+            <h2 class="voxora-block-title">Recent calls</h2>
+            <a href="/analytics" target="_top" class="voxora-link">Call analytics</a>
+          </div>
+          <div id="home-recents-list" class="voxora-list"><p class="voxora-empty">Loading recent calls…</p></div>
+        </div>
+
+        <button type="button" id="voxora-usage-toggle" class="voxora-usage-toggle" aria-expanded="false" aria-controls="voxora-usage-summary voxora-usage-chart">
+          <span>Usage summary &amp; 7-day chart</span>
+          <span class="material-symbols-outlined voxora-chevron" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+
       <!-- 4 Summary Cards -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+      <section id="voxora-usage-summary" class="voxora-usage-collapsible grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
         <article class="h-full p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-sm">
           <header class="flex items-center justify-between">
             <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Calls</span>
@@ -238,7 +272,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
 
       <!-- 7-Day Real Data Consumption Chart -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+      <section id="voxora-usage-chart" class="voxora-usage-collapsible grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
         <article class="lg:col-span-12 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -253,8 +287,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </article>
       </section>
 
-      <!-- Recent Calls -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+      <!-- Recent Calls (desktop; phones/tablets use the compact list above) -->
+      <section class="voxora-desktop-only grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
         <article id="recent" class="lg:col-span-12 p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
           <div class="flex items-center justify-between">
             <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Recent Calls</h2>
@@ -272,6 +306,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <script src="/screens/call-presence.js"></script>
+  <script src="/screens/compact-rows.js" defer></script>
   <script src="/screens/dashboard.js" defer></script>
   <script src="/screens/account-ui.js" defer></script>
   <script src="/screens/sidebar-consistency.js" defer></script>
