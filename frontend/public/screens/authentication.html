@@ -2,7 +2,8 @@
   <script src="/config.js"></script>
   <script src="/screens/prefs.js"></script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="/screens/voxora-ui.css">
   <title>VOXORA — Authentication</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -169,11 +170,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="w-full max-w-md flex flex-col gap-gutter-md">
 
         <!-- Auth View Tabs -->
-        <div role="tablist" aria-label="Authentication Flows" class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        <div role="tablist" aria-label="Authentication Flows" class="grid grid-cols-2 gap-1 p-1 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
           <button type="button" role="tab" aria-selected="true" id="tab-signin" onclick="switchAuthTab('signin')" class="px-2 py-2 rounded-sm font-label text-label-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">Sign In</button>
           <button type="button" role="tab" aria-selected="false" id="tab-signup" onclick="switchAuthTab('signup')" class="px-2 py-2 rounded-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Sign Up</button>
-          <button type="button" role="tab" aria-selected="false" id="tab-forgot" onclick="switchAuthTab('forgot')" class="px-2 py-2 rounded-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Reset</button>
-          <button type="button" role="tab" aria-selected="false" id="tab-verify" onclick="switchAuthTab('verify')" class="px-2 py-2 rounded-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Verify</button>
         </div>
 
         <article class="p-gutter-lg lg:p-gutter-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
@@ -205,12 +204,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="flex flex-col gap-gutter-xs">
                 <div class="flex items-center justify-between">
                   <label for="signin-password" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Password</label>
-                  <button type="button" onclick="switchAuthTab('forgot')" class="font-label text-label-sm text-light-primary dark:text-dark-primary">Forgot password?</button>
                 </div>
                 <div class="relative">
                   <input id="signin-password" type="password" autocomplete="current-password" placeholder="Enter your password" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2.5 pr-11 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue focus:border-electric-blue">
-                  <button type="button" onclick="togglePass('signin-password', 'signin-eye')" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
-                    <span id="signin-eye" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+                  <button type="button" data-password-toggle="signin-password" aria-controls="signin-password" aria-pressed="false" aria-label="Show password" title="Show password" class="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 inline-flex items-center justify-center rounded-md cursor-pointer text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+                    <svg data-eye="show" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg data-eye="hide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:none"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.16 3.19"/><path d="M14.12 14.12A3 3 0 0 1 9.88 9.88"/><path d="m2 2 20 20"/></svg>
                   </button>
                 </div>
               </div>
@@ -233,24 +232,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
             </form>
 
-            <div class="relative flex items-center py-1">
-              <div class="flex-grow border-t border-light-outline-variant dark:border-dark-outline-variant"></div>
-              <span class="shrink mx-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">or</span>
-              <div class="flex-grow border-t border-light-outline-variant dark:border-dark-outline-variant"></div>
-            </div>
-
-            <div id="google-auth-wrap" class="flex flex-col gap-gutter-xs">
-              <button id="google-signin-btn" type="button" onclick="handleGoogleSignIn()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high">
-                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"></path>
-                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"></path>
-                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"></path>
-                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"></path>
-                </svg>
-                <span id="google-signin-label">Continue with Google</span>
-              </button>
-              <p id="google-config-note" class="hidden text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
-            </div>
           </section>
 
           <!-- 2. SIGN UP PANEL -->
@@ -272,8 +253,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <label for="signup-password" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Password</label>
                 <div class="relative">
                   <input id="signup-password" type="password" autocomplete="new-password" placeholder="Minimum 8 characters" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2.5 pr-11 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
-                  <button type="button" onclick="togglePass('signup-password', 'signup-eye')" aria-label="Toggle password visibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    <span id="signup-eye" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+                  <button type="button" data-password-toggle="signup-password" aria-controls="signup-password" aria-pressed="false" aria-label="Show password" title="Show password" class="absolute right-1.5 top-1/2 -translate-y-1/2 z-10 w-9 h-9 inline-flex items-center justify-center rounded-md cursor-pointer text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+                    <svg data-eye="show" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg data-eye="hide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="display:none"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.16 3.19"/><path d="M14.12 14.12A3 3 0 0 1 9.88 9.88"/><path d="m2 2 20 20"/></svg>
                   </button>
                 </div>
               </div>
@@ -281,55 +263,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </form>
           </section>
 
-          <!-- 3. PASSWORD RESET PANEL -->
-          <section id="panel-forgot" class="hidden flex-col gap-gutter-md">
-            <div>
-              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Reset password</h1>
-              <p id="forgot-subtitle" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Request a reset email or enter a reset token below.</p>
-            </div>
-            <div id="smtp-reset-notice" class="hidden p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-status-weak text-body-sm">
-              Email delivery is not configured on this server (<code class="font-mono">SMTP_HOST</code> and <code class="font-mono">SMTP_FROM</code> required in <code class="font-mono">backend/.env</code>).
-            </div>
-            <form id="forgot-request-form" onsubmit="handleForgot(event)" novalidate class="flex flex-col gap-gutter-md">
-              <div class="flex flex-col gap-gutter-xs">
-                <label for="forgot-email" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Account email</label>
-                <input id="forgot-email" type="email" autocomplete="email" placeholder="you@domain.com" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
-              </div>
-              <button id="forgot-submit" type="submit" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Send Reset Link</button>
-            </form>
-
-            <form id="reset-confirm-form" onsubmit="handleResetConfirm(event)" novalidate class="flex flex-col gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
-              <p class="font-label text-label-md">Have a reset token?</p>
-              <div class="flex flex-col gap-gutter-xs">
-                <label for="reset-token" class="font-label text-label-sm">Reset token</label>
-                <input id="reset-token" type="text" placeholder="Paste token from reset email" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-mono text-mono-sm">
-              </div>
-              <div class="flex flex-col gap-gutter-xs">
-                <label for="reset-new-pass" class="font-label text-label-sm">New password (min 8 characters)</label>
-                <input id="reset-new-pass" type="password" autocomplete="new-password" placeholder="Enter new password" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-body-md">
-              </div>
-              <button id="reset-confirm-submit" type="submit" class="w-full inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:bg-light-surface-container dark:hover:bg-dark-surface-container">Set New Password</button>
-            </form>
-          </section>
-
-          <!-- 4. EMAIL VERIFICATION PANEL -->
-          <section id="panel-verify" class="hidden flex-col gap-gutter-md">
-            <div>
-              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Verify your email</h1>
-              <p id="verify-status-text" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sign in first to request and confirm a 6-digit email verification code.</p>
-            </div>
-            <div id="smtp-verify-notice" class="hidden p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-status-weak text-body-sm">
-              Email delivery requires SMTP configuration (<code class="font-mono">SMTP_HOST</code> and <code class="font-mono">SMTP_FROM</code>) in <code class="font-mono">backend/.env</code>.
-            </div>
-            <form id="verify-form" onsubmit="handleVerify(event)" novalidate class="flex flex-col gap-gutter-md">
-              <div class="flex flex-col gap-gutter-xs">
-                <label for="verify-code" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Verification code</label>
-                <input id="verify-code" type="text" maxlength="6" inputmode="numeric" placeholder="6-digit code" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2.5 font-mono text-title-lg tracking-widest text-center text-light-on-surface dark:text-dark-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
-              </div>
-              <button id="verify-submit" type="submit" class="w-full inline-flex items-center justify-center px-gutter-lg py-3 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90">Verify Email</button>
-              <button id="verify-resend-btn" type="button" onclick="handleResendVerify()" class="font-label text-label-md text-light-primary dark:text-dark-primary text-center">Send verification code</button>
-            </form>
-          </section>
         </article>
       </div>
     </main>
@@ -346,12 +279,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         ? `${location.protocol}//${location.hostname}:8000`
         : location.origin);
 
-    let capabilities = {
-      smtp_configured: false,
-      google_oauth_configured: false,
-      google_oauth_redirect_configured: false,
-      google_client_id: null,
-    };
     let pending2faChallenge = '';
 
     function clearBanners() {
@@ -373,7 +300,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     function switchAuthTab(tab) {
       clearBanners();
-      ['signin', 'signup', 'forgot', 'verify'].forEach(id => {
+      // Never leave a password revealed when moving between panels.
+      document.querySelectorAll('[data-password-toggle]').forEach(btn => setPasswordVisible(btn, false));
+      ['signin', 'signup'].forEach(id => {
         const panel = document.getElementById('panel-' + id);
         const btn = document.getElementById('tab-' + id);
         if (id === tab) {
@@ -390,16 +319,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     }
 
-    function togglePass(inputId, iconId) {
-      const inp = document.getElementById(inputId);
-      const icon = document.getElementById(iconId);
-      if (inp.type === 'password') {
-        inp.type = 'text';
-        icon.textContent = 'visibility_off';
-      } else {
-        inp.type = 'password';
-        icon.textContent = 'visibility';
-      }
+    // Show/hide password: flips the controlled input between type="password" and "text"
+    // and keeps the button's pressed state, tooltip and icon in sync.
+    function setPasswordVisible(btn, visible) {
+      const input = document.getElementById(btn.getAttribute('data-password-toggle'));
+      if (!input) return;
+      input.type = visible ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+      btn.setAttribute('title', visible ? 'Hide password' : 'Show password');
+      const show = btn.querySelector('[data-eye="show"]');
+      const hide = btn.querySelector('[data-eye="hide"]');
+      if (show) show.style.display = visible ? 'none' : '';
+      if (hide) hide.style.display = visible ? '' : 'none';
+    }
+
+    function initPasswordToggles() {
+      document.querySelectorAll('[data-password-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.getAttribute('data-password-toggle'));
+          if (!input) return;
+          const start = input.selectionStart;
+          const end = input.selectionEnd;
+          setPasswordVisible(btn, input.type === 'password');
+          input.focus();
+          try { input.setSelectionRange(start, end); } catch {}
+        });
+      });
     }
 
     async function submitAuthRequest(endpoint, payload, extraHeaders = {}) {
@@ -539,144 +484,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
 
-    async function handleForgot(e) {
-      e.preventDefault();
-      const email = document.getElementById('forgot-email').value.trim();
-      if (!email || !email.includes('@')) {
-        showError('Please enter a valid account email address.');
-        return;
-      }
-      const btn = document.getElementById('forgot-submit');
-      btn.disabled = true;
-      try {
-        const data = await submitAuthRequest('/api/auth/forgot-password', { email });
-        showSuccess(data.message || 'If an account exists for that email, password reset instructions have been sent.');
-      } catch (error) {
-        showError(error.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function handleResetConfirm(e) {
-      e.preventDefault();
-      const token = document.getElementById('reset-token').value.trim();
-      const newPassword = document.getElementById('reset-new-pass').value;
-      if (!token) {
-        showError('Paste the password reset token from your email.');
-        return;
-      }
-      if (newPassword.length < 8) {
-        showError('New password must be at least 8 characters.');
-        return;
-      }
-      const btn = document.getElementById('reset-confirm-submit');
-      btn.disabled = true;
-      try {
-        await submitAuthRequest('/api/auth/reset-password', { token, new_password: newPassword });
-        showSuccess('Password updated. You can now sign in with your new password.');
-        document.getElementById('reset-confirm-form').reset();
-      } catch (error) {
-        showError(error.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function handleResendVerify() {
-      const token = localStorage.getItem('voxora_access_token');
-      if (!token) {
-        showError('Sign in first, then request an email verification code.');
-        return;
-      }
-      try {
-        const data = await submitAuthRequest('/api/auth/verify-email/request', {}, { Authorization: `Bearer ${token}` });
-        showSuccess(data.message || 'Verification code sent to your email.');
-      } catch (error) {
-        showError(error.message);
-      }
-    }
-
-    async function handleVerify(e) {
-      e.preventDefault();
-      const token = localStorage.getItem('voxora_access_token');
-      if (!token) {
-        showError('Sign in first, then enter your 6-digit verification code.');
-        return;
-      }
-      const code = document.getElementById('verify-code').value.trim();
-      if (!/^\d{6}$/.test(code)) {
-        showError('Enter the full 6-digit verification code.');
-        return;
-      }
-      try {
-        await submitAuthRequest('/api/auth/verify-email/confirm', { code }, { Authorization: `Bearer ${token}` });
-        showSuccess('Email verified. Your VOXORA account is now verified.');
-      } catch (error) {
-        showError(error.message);
-      }
-    }
-
-    function handleGoogleSignIn() {
-      if (!capabilities.google_oauth_configured) {
-        showError('Google Sign-In is not configured on this server (set GOOGLE_CLIENT_ID in backend/.env).');
-        return;
-      }
-      if (capabilities.google_oauth_redirect_configured) {
-        window.top.location.href = `${VOXORA_API}/api/auth/google/start`;
-        return;
-      }
-      showError('Google redirect sign-in requires GOOGLE_CLIENT_SECRET in backend/.env.');
-    }
-
-    async function initCapabilitiesAndParams() {
-      try {
-        const resp = await fetch(`${VOXORA_API}/api/auth/capabilities`);
-        if (resp.ok) capabilities = await resp.json();
-      } catch {}
-
-      if (!capabilities.smtp_configured) {
-        document.getElementById('smtp-reset-notice').classList.remove('hidden');
-        document.getElementById('smtp-verify-notice').classList.remove('hidden');
-        document.getElementById('forgot-submit').disabled = true;
-        document.getElementById('forgot-submit').classList.add('opacity-50', 'cursor-not-allowed');
-        document.getElementById('verify-resend-btn').disabled = true;
-        document.getElementById('verify-resend-btn').classList.add('opacity-50', 'cursor-not-allowed');
-      }
-
-      if (!capabilities.google_oauth_configured || !capabilities.google_oauth_redirect_configured) {
-        const gBtn = document.getElementById('google-signin-btn');
-        const gLabel = document.getElementById('google-signin-label');
-        const gNote = document.getElementById('google-config-note');
-        gBtn.disabled = true;
-        gBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        gLabel.textContent = 'Continue with Google (Setup Required)';
-        gNote.textContent = 'Configure GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend/.env to enable Google Sign-In.';
-        gNote.classList.remove('hidden');
-      }
-
-      const token = localStorage.getItem('voxora_access_token');
-      const verifyText = document.getElementById('verify-status-text');
-      if (token) {
-        try {
-          const user = JSON.parse(localStorage.getItem('voxora_user') || '{}');
-          if (user.email_verified) {
-            verifyText.textContent = `Your email (${user.email}) is already verified.`;
-          } else if (user.email) {
-            verifyText.textContent = `Signed in as ${user.email}. Request and enter your 6-digit verification code below.`;
-          }
-        } catch {}
-      }
-
+    async function initAuthPage() {
+      initPasswordToggles();
       const params = new URLSearchParams(location.search);
-      if (params.get('tab') === 'reset') {
-        switchAuthTab('forgot');
-        if (params.get('token')) {
-          document.getElementById('reset-token').value = params.get('token');
-        }
-      } else if (params.get('tab') === 'verify') {
-        switchAuthTab('verify');
-      } else if (params.get('tab') === 'signup') {
+      if (params.get('tab') === 'signup') {
         switchAuthTab('signup');
       }
 
@@ -694,6 +505,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     }
 
-    document.addEventListener('DOMContentLoaded', initCapabilitiesAndParams);
+    document.addEventListener('DOMContentLoaded', initAuthPage);
   </script>
 </body></html>

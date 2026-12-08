@@ -86,34 +86,6 @@
     }
   }
 
-  function renderEmailVerification(user, caps) {
-    const badge = $('email-verified-badge');
-    const actionBtn = $('verify-email-btn');
-    const note = $('email-verify-note');
-    if (!badge) return;
-
-    if (user.email_verified) {
-      badge.textContent = 'Verified';
-      badge.className = 'px-2.5 py-0.5 rounded-full bg-status-excellent/15 text-status-excellent font-label text-label-sm';
-      if (actionBtn) actionBtn.classList.add('hidden');
-      if (note) note.classList.add('hidden');
-    } else {
-      badge.textContent = 'Unverified';
-      badge.className = 'px-2.5 py-0.5 rounded-full bg-status-weak/15 text-status-weak font-label text-label-sm';
-      if (actionBtn) {
-        actionBtn.classList.remove('hidden');
-        if (!caps.smtp_configured) {
-          actionBtn.disabled = true;
-          actionBtn.classList.add('opacity-50', 'cursor-not-allowed');
-          if (note) {
-            note.textContent = 'SMTP delivery is not configured on this server (SMTP_HOST/SMTP_FROM required).';
-            note.classList.remove('hidden');
-          }
-        }
-      }
-    }
-  }
-
   function renderTwoFactorState(user) {
     const badge = $('twofa-status-badge');
     const setupBtn = $('twofa-start-btn');
@@ -141,12 +113,6 @@
       return;
     }
 
-    let caps = { smtp_configured: false };
-    try {
-      const r = await fetch(`${API}/api/auth/capabilities`);
-      if (r.ok) caps = await r.json();
-    } catch {}
-
     let user = {};
     try {
       user = await api('/api/auth/me');
@@ -156,7 +122,6 @@
       return;
     }
 
-    renderEmailVerification(user, caps);
     renderTwoFactorState(user);
     refreshSessions();
 
@@ -202,17 +167,6 @@
         e.target.reset();
         showBanner(`Password updated. Revoked ${res.revoked_other_sessions} other session(s).`);
         await refreshSessions();
-      } catch (err) {
-        showBanner(err.message, true);
-      }
-    });
-
-    // Request email verification
-    $('verify-email-btn')?.addEventListener('click', async () => {
-      try {
-        const res = await api('/api/auth/verify-email/request', { method: 'POST' });
-        showBanner(res.message || 'Verification code sent.');
-        window.voxoraNavigate?.('/authentication?tab=verify');
       } catch (err) {
         showBanner(err.message, true);
       }

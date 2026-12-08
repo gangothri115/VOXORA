@@ -2,7 +2,8 @@
   <script src="/config.js"></script>
   <script src="/screens/prefs.js"></script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="/screens/voxora-ui.css">
   <title>VOXORA — General Settings</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -197,12 +198,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-title text-title-lg">Profile Management</h2>
-          <div class="flex items-center gap-2">
-            <span id="email-verified-badge" class="px-2.5 py-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container font-label text-label-sm">Checking…</span>
-            <button id="verify-email-btn" type="button" class="hidden px-3 py-1 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Verify Email</button>
-          </div>
         </div>
-        <p id="email-verify-note" class="hidden text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
 
         <div class="flex flex-wrap items-center gap-gutter-md">
           <div id="settings-avatar" class="w-16 h-16 rounded-full flex items-center justify-center bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-2xl font-bold">
@@ -211,7 +207,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-xs">
             <p id="settings-display-name" class="font-title text-title-md">Your Name</p>
             <p id="settings-display-email" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">your@email.com</p>
-            <p id="settings-display-id" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+            <div data-voxora-id-card class="flex flex-col gap-1 pt-gutter-xs">
+              <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Your VOXORA ID</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <code id="settings-display-id" data-voxora-id class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface select-all break-all"></code>
+                <button type="button" data-voxora-copy-id aria-label="Copy your VOXORA ID" class="inline-flex items-center px-2.5 py-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue disabled:opacity-50 disabled:cursor-not-allowed">Copy</button>
+                <span data-voxora-copy-status role="status" aria-live="polite" class="font-label text-label-sm"></span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Share this ID so others can find and add you on VOXORA.</p>
+            </div>
           </div>
         </div>
 
@@ -315,18 +319,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </section>
 
-      <!-- 3. Appearance & Language -->
+      <!-- 3. Appearance & Ringtone -->
       <section class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
-        <div class="flex flex-col gap-gutter-xs">
-          <label for="lang-select" class="font-title text-title-md">Language</label>
-          <select id="lang-select" class="w-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2.5 font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
-            <option>English (US)</option>
-            <option>Spanish</option>
-            <option>French</option>
-            <option>German</option>
-            <option>Arabic</option>
-            <option>Japanese</option>
-          </select>
+        <div id="ringtone-settings" class="flex flex-col gap-gutter-xs">
+          <span class="font-title text-title-md">Incoming call ringtone</span>
+          <label for="ringtone-enabled" class="inline-flex items-center gap-2 font-body text-body-md">
+            <input id="ringtone-enabled" type="checkbox" class="w-4 h-4">
+            <span>Play a ringtone for incoming calls</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="ringtone-preview" type="button" aria-pressed="false" class="px-3 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">Preview ringtone</button>
+            <span id="ringtone-status" role="status" aria-live="polite" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Saved in this browser only. Calls stay silent when Silent mode is on in Privacy settings.</p>
         </div>
 
         <div class="flex flex-col gap-gutter-xs">
@@ -362,10 +367,43 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <!-- Mobile Bottom Navigation -->
-    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-5"></nav>
+    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-4"></nav>
   </div>
 
   <script>
+    // Incoming-call ringtone: local preference + user-initiated preview (tone lives in call-presence.js).
+    document.addEventListener('DOMContentLoaded', () => {
+      const rt = window.voxoraRingtone;
+      const box = document.getElementById('ringtone-enabled');
+      const btn = document.getElementById('ringtone-preview');
+      const status = document.getElementById('ringtone-status');
+      if (!box || !btn || !status) return;
+      if (!rt) { box.disabled = true; btn.disabled = true; status.textContent = 'Ringtone is unavailable in this browser.'; return; }
+      box.checked = rt.isEnabled();
+      let preview = null;
+      let previewTimer = null;
+      const stopPreview = () => {
+        clearTimeout(previewTimer);
+        if (preview) { preview.stop(); preview = null; }
+        btn.textContent = 'Preview ringtone';
+        btn.setAttribute('aria-pressed', 'false');
+      };
+      box.addEventListener('change', () => {
+        rt.setEnabled(box.checked);
+        status.textContent = box.checked ? 'Ringtone on.' : 'Ringtone off.';
+      });
+      btn.addEventListener('click', () => {
+        if (preview) { stopPreview(); status.textContent = ''; return; }
+        preview = rt.start();
+        if (!preview) { status.textContent = 'Could not play audio in this browser.'; return; }
+        btn.textContent = 'Stop preview';
+        btn.setAttribute('aria-pressed', 'true');
+        status.textContent = 'Playing preview…';
+        previewTimer = setTimeout(() => { stopPreview(); status.textContent = ''; }, 5000);
+      });
+      window.addEventListener('pagehide', stopPreview);
+    });
+
     function showToast(msg, isError) {
       const box = document.getElementById('settings-toast');
       const icon = document.getElementById('settings-toast-icon');

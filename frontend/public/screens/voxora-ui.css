@@ -91,3 +91,310 @@ html.dark select {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Responsive layer — mobile (<640), tablet (640–1023), desktop (1024+)
+   Kept here (not only in Tailwind classes) so layout holds even if the
+   Tailwind CDN is slow to load.
+   ========================================================================== */
+
+/* Viewport & shell: the screen lives in an iframe sized by the React shell,
+   so 100vh here equals the iframe height. Never force a fixed pixel height. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.min-h-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+aside.min-h-screen {
+  /* sidebar stays full height without creating a second scroller */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Flex/grid children may shrink below their content width */
+main, main > *, main section, main article, main header > div,
+.grid > *, .flex-1 {
+  min-width: 0;
+}
+main { max-width: 100%; }
+main :is(p, h1, h2, h3, h4, li, label, code, strong) {
+  overflow-wrap: break-word;
+}
+/* pills, badges and buttons keep whole words */
+main :is(button, [class*="rounded-full"], [role="tab"], [role="switch"]) {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+/* Long identifiers / mono strings (emails, VOXORA IDs, user agents) */
+[id$="-email"], [id$="-id"], [id$="-name"], .font-mono {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+#sessions-list { max-width: 100%; }
+#sessions-list > div > .min-w-0 { flex: 1 1 12rem; }
+#sessions-list p.truncate { max-width: 100%; }
+table { max-width: 100%; }
+pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
+input, select, textarea { max-width: 100%; min-width: 0; }
+
+/* Mobile bottom navigation: 4 items, safe-area aware, comfortable targets */
+nav[aria-label="Mobile Navigation"] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+}
+nav[aria-label="Mobile Navigation"] a {
+  min-height: 48px;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+}
+nav[aria-label="Mobile Navigation"] a span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  nav[aria-label="Mobile Navigation"],
+  header.lg\:hidden,
+  #voxora-drawer-root { display: none !important; }
+}
+@media (max-width: 1023.98px) {
+  /* leave room for the fixed bottom nav + home indicator */
+  main { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+}
+
+/* Mobile/tablet top bar */
+header.lg\:hidden {
+  gap: 8px;
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+header.lg\:hidden > span:not(.material-symbols-outlined) {
+  margin-right: auto;
+  min-width: 0;
+}
+header.lg\:hidden [data-voxora-mobile-actions] {
+  gap: 4px;
+  flex-shrink: 0;
+}
+header.lg\:hidden button,
+header.lg\:hidden a[aria-label] {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  flex-shrink: 0;
+}
+@media (max-width: 479.98px) {
+  /* About + Audio live in the menu drawer on very narrow phones */
+  header.lg\:hidden [data-voxora-mobile-actions] > a { display: none !important; }
+}
+
+/* Slide-down navigation drawer (built by sidebar-consistency.js) */
+#voxora-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 0;
+  cursor: pointer;
+  background: rgba(127, 140, 170, 0.16);
+  color: inherit;
+}
+#voxora-drawer-root[hidden] { display: none !important; }
+#voxora-drawer-root {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+#voxora-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 14, 29, 0.55);
+}
+#voxora-drawer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(20rem, 86vw);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 12px max(16px, env(safe-area-inset-bottom));
+  background: #ffffff;
+  color: #101827;
+  border-right: 1px solid #C4C5D7;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+html.dark #voxora-drawer {
+  background: #101827;
+  color: #DBE2F8;
+  border-right-color: #434654;
+}
+#voxora-drawer .voxora-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 12px;
+  font-weight: 700;
+  font-size: 18px;
+}
+#voxora-drawer .voxora-drawer-head button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+#voxora-drawer a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  font-size: 15px;
+}
+#voxora-drawer a[aria-current="page"] {
+  background: #1C50D4;
+  color: #fff;
+}
+html.dark #voxora-drawer a[aria-current="page"] {
+  background: #B6C4FF;
+  color: #00277F;
+}
+#voxora-drawer a:hover:not([aria-current="page"]) { background: rgba(127, 140, 170, 0.16); }
+body.voxora-drawer-open { overflow: hidden; }
+
+/* Page headers & action button groups: wrap, never collide */
+main > header.flex-row, main > header.flex-wrap, main > div:first-child.flex-wrap {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+main > header > div:last-child:not(:first-child),
+main > div:first-child > div:last-child:not(:first-child) {
+  flex-wrap: wrap;
+}
+main h1 { overflow-wrap: anywhere; }
+
+/* Stat grids, charts */
+#voxora-dashboard-chart {
+  gap: clamp(4px, 1.6vw, 12px);
+  min-width: 0;
+  max-width: 100%;
+}
+#voxora-dashboard-chart > * { min-width: 0; flex: 1 1 0; }
+.overflow-x-auto { -webkit-overflow-scrolling: touch; max-width: 100%; }
+
+/* ≤ 640px: stack action groups, full-width primary actions, readable inputs */
+@media (max-width: 639.98px) {
+  main { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+
+  main > header > div:last-child:not(:first-child),
+  main > div:first-child > div:last-child:not(:first-child) {
+    width: 100%;
+  }
+  main > header > div:last-child:not(:first-child) > :is(a, button),
+  main > div:first-child > div:last-child:not(:first-child) > :is(a, button) {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+    text-align: center;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* 16px inputs prevent iOS zoom-on-focus */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select, textarea {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+  button, a[data-component-type="button"], [role="button"], [role="tab"] { min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { min-width: 20px; min-height: 20px; }
+  [role="switch"] { min-height: 28px; }
+
+  /* tab strips and chip rows scroll/wrap instead of overflowing */
+  [role="tablist"] { max-width: 100%; }
+  [role="tablist"].flex { overflow-x: auto; flex-wrap: nowrap; }
+
+  /* card padding shrinks a touch to give content more room */
+  main section.p-gutter-lg, main article.p-gutter-lg { padding: 16px; }
+
+  /* wide tables become scrollable regions */
+  main table { display: block; overflow-x: auto; max-width: 100%; }
+
+  /* toasts */
+  .fixed.top-5.right-5 { left: 12px; right: 12px; top: 64px; max-width: none; }
+}
+
+/* Incoming-call banner (call-presence.js) */
+.voxora-incoming-banner {
+  top: max(12px, env(safe-area-inset-top)) !important;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+@media (max-width: 479.98px) {
+  .voxora-incoming-banner {
+    left: 12px !important;
+    right: 12px !important;
+    transform: none !important;
+    width: auto;
+  }
+  .voxora-incoming-banner > div:first-child { flex: 1 1 100%; min-width: 0; overflow-wrap: anywhere; }
+  .voxora-incoming-banner > button { flex: 1 1 0; }
+}
+
+/* Calling screen: keep controls inside the viewport, wrap on tiny phones */
+@media (max-width: 479.98px) {
+  #call-avatar { width: 7rem !important; height: 7rem !important; }
+  body:has(#call-avatar) main { gap: 16px; padding-top: 8px; padding-bottom: 8px; }
+}
+body:has(#call-avatar) footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: #F5F7FB;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-left: 8px;
+  padding-right: 8px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+@media (max-width: 479.98px) {
+  body:has(#call-avatar) footer { gap: 10px; }
+  body:has(#call-avatar) footer > :is(button, a) { flex-shrink: 0; }
+}
+body:has(#call-avatar) > div { max-width: 100%; width: 100%; }
+
+html.dark body:has(#call-avatar) footer { background: #0B1220; }
+
+/* Touch devices at any width (tablets): comfortable tap targets */
+@media (pointer: coarse) {
+  main button, main a[data-component-type="button"], main [role="tab"] { min-height: 40px; }
+}

@@ -2,7 +2,8 @@
   <script src="/config.js"></script>
   <script src="/screens/prefs.js"></script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="/screens/voxora-ui.css">
   <title>VOXORA — Call Analytics</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -235,10 +236,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-screen flex flex-col lg:flex-row" >
 
     <!-- Persistent Desktop Sidebar -->
-    <aside class="w-64 shrink-0 hidden lg:flex flex-col justify-between min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 hidden lg:flex flex-col justify-between min-h-screen bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md" >
       <div class="flex flex-col gap-gutter-lg">
         <div class="flex items-center justify-between px-gutter-sm pt-gutter-xs">
           <a href="/screens/landing.html" class="flex items-center gap-gutter-sm">
@@ -258,10 +259,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="/screens/dashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
             <span>Overview</span>
-          </a>
-          <a href="/screens/calling.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call</span>
-            <span>Make a Call</span>
           </a>
           <a href="/screens/dashboard.html#contacts" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">contacts</span>
@@ -409,14 +406,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <!-- Mobile Bottom Navigation -->
-    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-5">
+    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-4">
       <a href="/screens/dashboard.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
         <span>Overview</span>
-      </a>
-      <a href="/screens/calling.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
-        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call</span>
-        <span>Call</span>
       </a>
       <a href="/screens/analytics.html" class="flex flex-col items-center gap-1 text-light-primary dark:text-dark-primary font-label text-label-sm">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>

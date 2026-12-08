@@ -2,7 +2,8 @@
   <script src="/config.js"></script>
   <script src="/screens/prefs.js"></script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="/screens/voxora-ui.css">
   <title>VOXORA — Contacts Management</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -156,10 +157,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
 <body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
-  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-screen flex flex-col lg:flex-row" >
 
     <!-- Persistent Desktop Sidebar -->
-    <aside class="w-64 shrink-0 hidden lg:flex flex-col justify-between min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 hidden lg:flex flex-col justify-between min-h-screen bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md" >
       <div class="flex flex-col gap-gutter-lg">
         <div class="flex items-center justify-between px-gutter-sm pt-gutter-xs">
           <a href="/screens/landing.html" class="flex items-center gap-gutter-sm">
@@ -179,10 +180,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <a href="/screens/dashboard.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
             <span>Overview</span>
-          </a>
-          <a href="/screens/calling.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
-            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call</span>
-            <span>Make a Call</span>
           </a>
           <a href="/screens/contacts.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">contacts</span>
@@ -247,6 +244,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </header>
 
+      <!-- Your own VOXORA ID (filled from the signed-in account by account-ui.js) -->
+      <section data-voxora-id-card aria-label="Your VOXORA ID" class="px-gutter-md py-gutter-sm rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1">
+        <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Your VOXORA ID</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <code id="contacts-your-id" data-voxora-id class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface select-all break-all"></code>
+          <button type="button" data-voxora-copy-id aria-label="Copy your VOXORA ID" class="inline-flex items-center px-2.5 py-1 rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue disabled:opacity-50 disabled:cursor-not-allowed">Copy</button>
+          <span data-voxora-copy-status role="status" aria-live="polite" class="font-label text-label-sm"></span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Share this ID so others can find and add you on VOXORA.</p>
+      </section>
+
       <!-- Add Contact Drawer/Card (Hidden by default) -->
       <section id="add-contact-panel" class="hidden p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-primary dark:border-dark-primary flex-col gap-gutter-md">
         <div class="flex items-center justify-between">
@@ -262,7 +270,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="flex flex-col gap-gutter-xs">
             <label for="new-handle" class="font-label text-label-md">VOXORA ID</label>
-            <input id="new-handle" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@susmitha123" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+            <input id="new-handle" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@their_id1234" aria-describedby="new-handle-help" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-body-md focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+            <p id="new-handle-help" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Enter the @ID of the person you want to add. Ask them to share theirs from Settings or Contacts.</p>
           </div>
           <div class="flex flex-col gap-gutter-xs">
             <label for="new-cat" class="font-label text-label-md">Category</label>
@@ -411,14 +420,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <!-- Mobile Bottom Navigation -->
-    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-5">
+    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-4">
       <a href="/screens/dashboard.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
         <span>Overview</span>
-      </a>
-      <a href="/screens/calling.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">
-        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call</span>
-        <span>Call</span>
       </a>
       <a href="/screens/contacts.html" class="flex flex-col items-center gap-1 text-light-primary dark:text-dark-primary font-label text-label-sm">
         <span class="material-symbols-outlined text-title-lg" aria-hidden="true">contacts</span>

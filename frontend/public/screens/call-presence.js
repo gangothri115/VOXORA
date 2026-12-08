@@ -3,6 +3,67 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
   sessionStorage.setItem('voxora_turn_test', '1');
 }
 
+
+// Built-in incoming-call ringtone (Web Audio, no audio files). Shared by the incoming-call
+// banner below and the preview control in Settings. Preference is local to this browser.
+(() => {
+  if (window.voxoraRingtone) return;
+  const PREF_KEY = 'voxora_ringtone_enabled';
+  const active = new Set();
+
+  const isEnabled = () => {
+    try { return localStorage.getItem(PREF_KEY) !== '0'; } catch { return true; }
+  };
+  const setEnabled = on => {
+    try { localStorage.setItem(PREF_KEY, on ? '1' : '0'); } catch {}
+  };
+
+  // Starts a repeating two-note ring. Returns { stop() } or null if audio is unavailable.
+  function start() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      const ctx = new Ctx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const note = (freq, at, dur) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(0.08, at + 0.03);
+        g.gain.linearRampToValueAtTime(0, at + dur);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(at);
+        o.stop(at + dur + 0.02);
+      };
+      const ring = () => {
+        const t0 = ctx.currentTime;
+        note(480, t0, 0.35);
+        note(620, t0 + 0.45, 0.35);
+      };
+      ring();
+      const timer = setInterval(ring, 2500);
+      const handle = {
+        stop() {
+          if (!active.delete(handle)) return;
+          clearInterval(timer);
+          ctx.close().catch(() => {});
+        },
+      };
+      active.add(handle);
+      return handle;
+    } catch {
+      return null;
+    }
+  }
+
+  window.voxoraRingtone = { isEnabled, setEnabled, start };
+  // Never keep ringing after the page is left.
+  window.addEventListener('pagehide', () => [...active].forEach(h => h.stop()));
+})();
+
 (() => {
   if (!('WebSocket' in window)) return;
   if (window.__voxoraPresence) return;
@@ -20,6 +81,7 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
   function showIncomingBanner(message, done) {
     const caller = message.from_name || 'VOXORA user';
     const box = document.createElement('div');
+    box.className = 'voxora-incoming-banner';
     box.setAttribute('role', 'alertdialog');
     box.setAttribute('aria-label', `Incoming call from ${caller}`);
     box.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:100000;' +
@@ -32,7 +94,10 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
     title.textContent = `${caller} is calling`;
     const sub = document.createElement('div');
     sub.style.cssText = 'font-size:12px;opacity:.75';
-    sub.textContent = message.silent ? 'Silent — ringtone muted by your privacy settings' : 'VOXORA voice call';
+    const ringtoneOn = !message.silent && window.voxoraRingtone && window.voxoraRingtone.isEnabled();
+    sub.textContent = message.silent
+      ? 'Silent — ringtone muted by your privacy settings'
+      : (ringtoneOn ? 'VOXORA voice call' : 'VOXORA voice call · ringtone is off in this browser');
     text.append(title, sub);
 
     let tone = null;
@@ -62,30 +127,7 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
     document.body.appendChild(box);
     accept.focus();
 
-    if (!message.silent) tone = startRingtone();
-  }
-
-  function startRingtone() {
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      const ctx = new Ctx();
-      const beep = () => {
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.frequency.value = 440;
-        g.gain.value = 0.08;
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.start();
-        o.stop(ctx.currentTime + 0.4);
-      };
-      beep();
-      const timer = setInterval(beep, 2000);
-      return { stop() { clearInterval(timer); ctx.close().catch(() => {}); } };
-    } catch {
-      return null;
-    }
+    if (ringtoneOn) tone = window.voxoraRingtone.start();
   }
 
   async function getWsUrl() {
@@ -200,6 +242,9 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
   connect();
 
   window.addEventListener('online', () => { attempts = 0; connect(); });
+
+  // Leaving the page: drop any pending incoming-call prompt (stops its ringtone, no reject is sent).
+  window.addEventListener('pagehide', () => { if (dismissBanner) dismissBanner(); });
 
   window.addEventListener('storage', event => {
     if (event.key === 'voxora_access_token') {

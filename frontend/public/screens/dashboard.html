@@ -2,7 +2,8 @@
   <script src="/config.js"></script>
   <script src="/screens/prefs.js"></script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="stylesheet" href="/screens/voxora-ui.css">
   <title>VOXORA — Dashboard</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
@@ -182,7 +183,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Low-bandwidth WebRTC voice calling &amp; real-time session telemetry.</p>
         </div>
         <div class="flex items-center gap-gutter-sm">
-          <a href="/contacts" target="_top" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
+          <a href="/calling" target="_top" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-90">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">call</span>
             <span>Start a Call</span>
           </a>
@@ -267,7 +268,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
 
     <!-- Mobile Bottom Navigation -->
-    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-5"></nav>
+    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-2 grid grid-cols-4"></nav>
   </div>
 
   <script src="/screens/call-presence.js"></script>

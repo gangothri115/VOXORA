@@ -72,24 +72,10 @@ function ConnectivityStatus() {
     <div
       role="status"
       aria-live="polite"
-      style={{
-        position: 'fixed',
-        right: 14,
-        bottom: isCalling ? 14 : 74,
-        zIndex: 99999,
-        padding: '6px 12px',
-        borderRadius: 9999,
-        fontSize: 12,
-        fontWeight: 600,
-        letterSpacing: '0.01em',
-        color: '#fff',
-        border: '1px solid rgba(255,255,255,0.14)',
-        boxShadow: '0 6px 18px rgba(0,0,0,0.28)',
-        pointerEvents: 'none',
-        background: online ? '#087f5b' : '#b45309',
-      }}
+      className={`voxora-conn ${online ? 'is-online' : 'is-offline'}${isCalling ? ' is-calling' : ''}`}
     >
-      {online ? '● Online' : '● Offline — calls unavailable'}
+      <span aria-hidden="true">●</span>
+      <span className="voxora-conn-text">{online ? ' Online' : ' Offline — calls unavailable'}</span>
     </div>
   );
 }
@@ -173,7 +159,7 @@ function Frame() {
       key={file}
       title={`VOXORA ${file} screen`}
       src={`/screens/${file}.html${loc.search}${loc.hash}`}
-      style={{ width: '100%', height: '100vh', border: 0, display: 'block' }}
+      className="voxora-frame"
     />
   );
 }

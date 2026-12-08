@@ -1,1 +1,25 @@
-*{box-sizing:border-box}html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0;background:#101827}
+*{box-sizing:border-box}
+html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}
+@supports (height:100dvh){html,body,#root{height:100dvh}}
+/* The screen iframe fills the shell exactly; the screen itself owns the single scrollbar. */
+iframe,.voxora-frame{display:block;width:100%;height:100%;border:0;background:#101827}
+
+/* Floating connectivity indicator — never covers nav, call controls or content */
+.voxora-conn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:74px;z-index:99999;display:inline-flex;align-items:center;gap:2px;max-width:calc(100vw - 28px);padding:6px 12px;border-radius:9999px;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.01em;color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;white-space:nowrap;background:#087f5b}
+.voxora-conn.is-offline{background:#b45309}
+.voxora-conn.is-calling{bottom:14px}
+@media (min-width:1024px){.voxora-conn{bottom:14px}}
+@media (max-width:1023.98px){
+  /* sit above the 4-item bottom nav + home indicator */
+  .voxora-conn{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .voxora-conn.is-calling{bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+@media (max-width:639.98px){
+  /* Online collapses to a small dot so it can't cover buttons; Offline stays readable */
+  .voxora-conn.is-online{padding:0;width:12px;height:12px;border-radius:50%;font-size:0;gap:0;right:max(8px,env(safe-area-inset-right));bottom:calc(60px + env(safe-area-inset-bottom));opacity:.9}
+  .voxora-conn.is-online .voxora-conn-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .voxora-conn.is-online span[aria-hidden]{font-size:0}
+  .voxora-conn.is-online.is-calling{bottom:calc(4px + env(safe-area-inset-bottom))}
+  .voxora-conn.is-offline{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100vw - 24px);white-space:normal;text-align:center}
+  .voxora-conn.is-offline.is-calling{bottom:auto;top:calc(4px + env(safe-area-inset-top))}
+}

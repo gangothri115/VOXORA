@@ -54,8 +54,60 @@
     if (displayId) displayId.textContent = id;
     if (settingsAvatar) settingsAvatar.textContent = initial;
 
+    // "Your VOXORA ID" cards: show the signed-in user's real ID, or disable copy if none.
+    document.querySelectorAll('[data-voxora-id]').forEach(el => {
+      el.textContent = id || 'Unavailable';
+    });
+    document.querySelectorAll('[data-voxora-copy-id]').forEach(btn => {
+      btn.disabled = !id;
+    });
+
     document.dispatchEvent(new CustomEvent('voxora:user-loaded', { detail: user }));
   }
+
+  // Copy the real ID of the signed-in user (read at click time, never hardcoded).
+  async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } finally { ta.remove(); }
+    if (!ok) throw new Error('copy failed');
+  }
+
+  function showCopyStatus(btn, message, isError) {
+    const card = btn.closest('[data-voxora-id-card]');
+    const status = card && card.querySelector('[data-voxora-copy-status]');
+    if (!status) return;
+    status.textContent = message;
+    status.style.color = isError ? '#dc2626' : '#16a34a';
+    clearTimeout(status._t);
+    status._t = setTimeout(() => { status.textContent = ''; }, 3000);
+  }
+
+  document.addEventListener('click', async event => {
+    const btn = event.target.closest && event.target.closest('[data-voxora-copy-id]');
+    if (!btn) return;
+    const user = window.voxoraCurrentUser || {};
+    const id = user.voxora_id || user.voxoraId || '';
+    if (!id) {
+      showCopyStatus(btn, 'No VOXORA ID available to copy.', true);
+      return;
+    }
+    try {
+      await copyText(id);
+      showCopyStatus(btn, 'Copied!', false);
+    } catch {
+      showCopyStatus(btn, 'Could not copy. Select the ID and copy it manually.', true);
+    }
+  });
 
   window.voxoraApplyAccountUI = applyAccountUI;
 

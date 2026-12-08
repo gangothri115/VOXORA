@@ -234,8 +234,6 @@
   });
 
   // ---- Settings screen (preferences + appearance) ----
-  const LANGS = { 'English (US)': 'en', Spanish: 'es', French: 'fr', German: 'de', Arabic: 'ar', Japanese: 'ja' };
-
   function disable(el, note) {
     el.disabled = true;
     el.setAttribute('aria-disabled', 'true');
@@ -245,21 +243,6 @@
   }
 
   function setupSettings() {
-    const lang = document.getElementById('lang-select');
-    if (lang) {
-      lang.removeAttribute('onchange');
-      [...lang.options].forEach(o => { o.value = LANGS[o.textContent.trim()] || 'en'; });
-      lang.value = current.language;
-      lang.addEventListener('change', async () => {
-        const previous = current.language;
-        const ok = await prefs.save(
-          { language: lang.value },
-          'Language saved to your account. Interface translation is not available yet — VOXORA currently displays in English.'
-        );
-        if (!ok) lang.value = previous;
-      });
-    }
-
     const paintThemeButtons = theme => {
       document.querySelectorAll('button[data-theme-choice]').forEach(btn => {
         const active = btn.dataset.themeChoice === theme;
