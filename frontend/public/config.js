@@ -9,5 +9,5 @@
 (() => {
   if (window.VOXORA_API_BASE) return;
   const dev = ['localhost', '127.0.0.1'].includes(location.hostname) || location.port === '5173';
-  window.VOXORA_API_BASE = dev ? `${location.protocol}//${location.hostname}:8000` : location.origin;
+  window.VOXORA_API_BASE = dev ? `${location.protocol}//${location.hostname}:8000` : 'https://voxora-api-cvm8.onrender.com';
 })();
