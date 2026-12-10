@@ -70,6 +70,8 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
   window.__voxoraPresence = true;
 
   let socket = null;
+  let ticketRequestInFlight = false;
+  let isActiveScreen = false;
   let reconnectTimer = null;
   let activePrompt = false;
   let stoppedForAuthentication = false;
@@ -152,7 +154,7 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
   async function connect() {
     clearTimeout(reconnectTimer);
 
-    if (!navigator.onLine || stoppedForAuthentication) return;
+    if (!isActiveScreen || !navigator.onLine || stoppedForAuthentication || sessionStorage.getItem('voxora_call_active') === '1') return;
 
     const token = localStorage.getItem('voxora_access_token');
     if (!token) return;
@@ -163,10 +165,13 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
        socket.readyState === WebSocket.CONNECTING)
     ) return;
 
+    if (ticketRequestInFlight) return;
+    ticketRequestInFlight = true;
     let wsUrl;
     try {
       wsUrl = await getWsUrl();
     } catch (err) {
+      ticketRequestInFlight = false;
       if (String(err?.message || '').includes('Session expired')) {
         stoppedForAuthentication = true;
         return;
@@ -177,6 +182,10 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
       }
       return;
     }
+    ticketRequestInFlight = false;
+    if (!isActiveScreen || sessionStorage.getItem('voxora_call_active') === '1' ||
+        stoppedForAuthentication || !navigator.onLine) return;
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
 
     socket = new WebSocket(wsUrl);
 
@@ -226,7 +235,7 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
         return;
       }
 
-      if (event.code === 4001) return;
+      if (event.code === 4001 || !isActiveScreen) return;
 
       if (attempts >= MAX_ATTEMPTS) {
         console.warn('VOXORA call presence: gave up reconnecting; reload or come back online to retry.');
@@ -239,7 +248,28 @@ if (new URLSearchParams(window.location.search).get('turnTest') === '1') {
     socket.onerror = () => {};
   }
 
-  connect();
+
+  // The React shell keeps visited screens mounted so an active WebRTC call survives
+  // route changes. Only the visible authenticated screen owns the incoming-call
+  // presence socket; inactive iframes must not replace that user's live socket.
+  window.addEventListener('message', event => {
+    if (event.origin !== window.location.origin || event.data?.type !== 'voxora:screen-active') return;
+    const nextActive = event.data.active === true;
+    if (nextActive === isActiveScreen) return;
+    isActiveScreen = nextActive;
+    if (isActiveScreen) {
+      attempts = 0;
+      connect();
+    } else {
+      clearTimeout(reconnectTimer);
+      if (dismissBanner) dismissBanner();
+      if (socket && socket.readyState < WebSocket.CLOSING) {
+        const old = socket;
+        socket = null;
+        try { old.close(1000, 'Screen inactive'); } catch {}
+      }
+    }
+  });
 
   window.addEventListener('online', () => { attempts = 0; connect(); });
 

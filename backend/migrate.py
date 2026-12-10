@@ -16,6 +16,7 @@ import app.models.call_record  # noqa: F401
 import app.models.user_preferences  # noqa: F401
 import app.models.user_session  # noqa: F401
 import app.models.auth_token  # noqa: F401
+import app.models.push_subscription  # noqa: F401
 
 
 def false_literal(dialect_name: str) -> str:

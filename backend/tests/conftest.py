@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from app.database import Base, engine
 from app.main import app
 from app.services import ws_tickets
+from app.routes import calls
 
 
 @pytest.fixture()
@@ -17,6 +18,10 @@ def client():
     from app.routes import auth
     auth._login_limiter.hits.clear(); auth._register_limiter.hits.clear()
     ws_tickets.clear_tickets()
+    calls.connections.clear(); calls.connection_sessions.clear(); calls.active_calls.clear()
+    calls._call_request_limiter.hits.clear(); calls._profile_lookup_limiter.hits.clear()
+    from app.routes import push
+    push._limiter.hits.clear()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     with TestClient(app) as c:

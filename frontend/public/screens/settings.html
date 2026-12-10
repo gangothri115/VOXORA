@@ -301,6 +301,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <article class="p-gutter-lg rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between gap-gutter-md">
             <div class="flex flex-col gap-gutter-sm">
               <h2 class="font-title text-title-lg">Privacy &amp; Notifications</h2>
+              <div class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant p-3 flex flex-col gap-2">
+                <div>
+                  <p class="font-label text-label-md">Incoming-call push notifications</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Optional browser notifications when VOXORA is not open. Notifications never answer calls automatically.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="push-enable-btn" type="button" class="px-3 py-2 rounded-md bg-light-primary dark:bg-dark-primary text-white font-label text-label-md">Enable notifications</button>
+                  <button id="push-disable-btn" type="button" class="hidden px-3 py-2 rounded-md border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Turn off</button>
+                  <span id="push-status" role="status" aria-live="polite" class="font-body text-body-sm"></span>
+                </div>
+              </div>
               <label class="flex items-center justify-between gap-gutter-md py-1 cursor-pointer">
                 <span class="font-body text-body-md">Hide ongoing-call status</span>
                 <input type="checkbox" checked class="rounded text-electric-blue focus:ring-electric-blue">
@@ -467,6 +478,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
   <script src="/screens/call-presence.js"></script>
+  <script src="/screens/push.js" defer></script>
   <script src="/screens/account-ui.js" defer></script>
   <script src="/screens/settings-security.js" defer></script>
   <script src="/screens/sidebar-consistency.js" defer></script>

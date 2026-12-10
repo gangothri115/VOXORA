@@ -404,6 +404,8 @@ async def delete_account(
     from app.models.call_record import CallRecord
     from app.models.contact import Contact
     from app.models.user_preferences import UserPreferences
+    from app.models.push_subscription import PushSubscription
+    db.query(PushSubscription).filter(PushSubscription.user_id == uid).delete(synchronize_session=False)
     db.query(CallRecord).filter((CallRecord.owner_id == uid) | (CallRecord.peer_id == uid)).delete(synchronize_session=False)
     db.query(Contact).filter((Contact.owner_id == uid) | (Contact.contact_user_id == uid)).delete(synchronize_session=False)
     db.query(UserPreferences).filter(UserPreferences.user_id == uid).delete(synchronize_session=False)

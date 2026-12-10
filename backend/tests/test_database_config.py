@@ -93,7 +93,7 @@ def test_boolean_server_defaults_are_portable():
     assert "DEFAULT false" in ddl
     assert "DEFAULT '0'" not in ddl and "DEFAULT 0" not in ddl
     ddl = str(CreateTable(Base.metadata.tables["users"]).compile(dialect=sqlite.dialect()))
-    assert "DEFAULT 0" in ddl  # SQLite/MySQL keep the original numeric default
+    assert "DEFAULT (0)" in ddl  # SQLite renders the numeric Boolean default with parentheses
 
 
 def test_migration_ddl_uses_boolean_literal_on_postgres_only():

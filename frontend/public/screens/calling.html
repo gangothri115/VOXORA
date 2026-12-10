@@ -219,15 +219,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
 
       <!-- Compact Network Summary + Expandable Technical Statistics -->
-      <div class="w-full max-w-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+      <div id="technical-stats" class="w-full max-w-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
         <button type="button" onclick="toggleStats()" aria-expanded="false" id="stats-toggle" class="w-full px-gutter-lg py-3 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
           <div class="flex flex-wrap items-center gap-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
-            <span>Mode: <strong id="stat-mode">WebRTC Opus</strong></span>
-            <span>Bitrate: <strong id="stat-bitrate">—</strong></span>
+            <span>Audio profile: <strong id="stat-mode">Negotiating</strong></span>
+            <span>Observed bitrate (up + down): <strong id="stat-bitrate">—</strong></span>
             <span>Data: <strong id="stat-data">0.00 MB</strong></span>
           </div>
           <span class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary">
-            <span>Technical Stats</span>
+            <span>Developer diagnostics</span>
             <span id="stats-chevron" class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
           </span>
         </button>
@@ -242,7 +242,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p id="stat-down" class="font-mono text-mono-md tabular-nums">—</p>
           </div>
           <div>
-            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Data</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Audio Data (sent + received)</p>
             <p id="stat-est" class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary tabular-nums">0.00 MB</p>
           </div>
           <div>
@@ -268,17 +268,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Bottom Call Controls -->
     <footer class="py-gutter-md flex items-center justify-center gap-gutter-md lg:gap-gutter-lg">
-      <button type="button" id="mute-btn" onclick="toggleMute()" aria-label="Mute microphone" class="w-14 h-14 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">
-        <span id="mute-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">mic</span>
-      </button>
-
-      <button type="button" id="speaker-btn" onclick="toggleSpeaker()" aria-label="Toggle speaker" class="w-14 h-14 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">
+      <button type="button" id="speaker-btn" onclick="toggleSpeaker()" aria-label="Speaker" aria-pressed="true" title="Speaker (press to silence the other person's voice)" class="w-14 h-14 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">
         <span id="speaker-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">volume_up</span>
       </button>
 
-      <a href="/audio-settings" target="_top" aria-label="Audio settings" title="Audio settings" class="w-14 h-14 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">
-        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">tune</span>
-      </a>
+
+      <button type="button" id="mute-btn" onclick="toggleMute()" aria-label="Mute microphone" aria-pressed="false" title="Mute microphone" class="w-14 h-14 rounded-full inline-flex items-center justify-center bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high">
+        <span id="mute-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true">mic</span>
+      </button>
 
       <button type="button" id="end-call-btn" aria-label="End call" class="px-gutter-lg h-14 rounded-full inline-flex items-center justify-center gap-gutter-sm bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-lg hover:opacity-90">
         <span class="material-symbols-outlined text-headline-md" aria-hidden="true">call_end</span>
@@ -486,14 +483,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (!callRecordId || !token || recordFinalized) return;
       recordFinalized = true;
       const id = callRecordId;
+      // Detailed WebRTC counters remain local developer diagnostics; only call
+      // outcome and duration are persisted to the account's call history.
       const payload = {
         status: outcome,
         duration_seconds: outcome === 'completed' ? callSeconds : 0,
-        bytes_sent: outcome === 'completed' ? Math.round(totalBytesSent) : 0,
-        bytes_received: outcome === 'completed' ? Math.round(totalBytesReceived) : 0,
-        packet_loss: outcome === 'completed' ? measuredLoss : 0,
-        jitter_ms: outcome === 'completed' ? measuredJitter : 0,
-        rtt_ms: outcome === 'completed' ? measuredRtt : 0,
       };
       try {
         const response = await fetch(`${API_BASE}/api/call-history/${id}`, {
@@ -928,9 +922,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         let packets = 0;
         let jitter = 0;
         let rtt = 0;
+        let codecId = null;
 
         reports.forEach(report => {
           const isAudio = (report.kind || report.mediaType) === 'audio';
+          if ((report.type === 'outbound-rtp' || report.type === 'inbound-rtp') && isAudio) {
+            codecId = codecId || report.codecId || null;
+          }
           if (report.type === 'outbound-rtp' && isAudio) {
             sent += report.bytesSent || 0;
           }
@@ -963,6 +961,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         measuredRtt = rtt * 1000;
 
         const prefs = getNetworkPreferences();
+        const codec = codecId ? reports.get(codecId) : null;
+        const codecName = codec?.mimeType?.replace(/^audio\//i, '') || 'Negotiated audio codec';
         if (prefs.auto) {
           const adaptive = measuredLoss > 5 || measuredJitter > 40 || measuredRtt > 300
             ? 12000
@@ -970,10 +970,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               ? 20000
               : 32000;
           await applyAudioBitrate(adaptive);
-          setText('stat-mode', 'Adaptive Opus');
+          setText('stat-mode', `${codecName} · adaptive target`);
         } else {
           await applyAudioBitrate(getTargetBitrate(prefs));
-          setText('stat-mode', `Fixed (${prefs.mode})`);
+          setText('stat-mode', `${codecName} · fixed ${prefs.mode}`);
         }
 
         const mb = (totalBytes / 1048576).toFixed(2);
@@ -1011,7 +1011,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       muted = !muted;
       if (localStream) localStream.getAudioTracks().forEach(track => { track.enabled = !muted; });
       setText('mute-icon', muted ? 'mic_off' : 'mic');
-      document.getElementById('mute-btn')?.setAttribute('aria-label', muted ? 'Unmute microphone' : 'Mute microphone');
+      const muteBtn = document.getElementById('mute-btn');
+      muteBtn?.setAttribute('aria-pressed', String(muted));
+      muteBtn?.setAttribute('title', muted ? 'Unmute microphone' : 'Mute microphone');
       if (muted) setVoiceIndicator('Muted', 'bg-status-very-weak');
     }
 
@@ -1019,6 +1021,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       speakerEnabled = !speakerEnabled;
       audio.muted = !speakerEnabled;
       setText('speaker-icon', speakerEnabled ? 'volume_up' : 'volume_off');
+      document.getElementById('speaker-btn')?.setAttribute('aria-pressed', String(speakerEnabled));
     }
 
     function toggleStats() {
@@ -1028,36 +1031,59 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       setText('stats-chevron', hidden ? 'expand_more' : 'expand_less');
     }
 
+    function navigateToDashboard() {
+      if (typeof window.voxoraNavigate === 'function') {
+        window.voxoraNavigate('/dashboard');
+      } else if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'voxora:navigate', to: '/dashboard' }, window.location.origin);
+      } else {
+        window.location.assign('/dashboard');
+      }
+    }
+
     async function stopCall(notify = true, explicitOutcome = null) {
-      if (callEnded) return;
+      // A second press must still recover from an already-ended/failed screen.
+      if (callEnded) {
+        sessionStorage.removeItem('voxora_call_active');
+        navigateToDashboard();
+        return;
+      }
+
       callEnded = true;
+      sessionStorage.removeItem('voxora_call_active');
       started = false;
       clearRing();
-
-      await sampleStatsOnce();
       const outcome = explicitOutcome || (callConnectedAt ? 'completed' : 'cancelled');
-      await saveCallRecord(outcome, false);
+
+      // Capture local diagnostics and persist history without allowing a slow
+      // history request to block the End Call control or route transition.
+      void sampleStatsOnce();
+      void saveCallRecord(outcome, false);
 
       if (notify && socket && socket.readyState === WebSocket.OPEN) {
         try {
           socket.send(JSON.stringify({ type: 'hangup', to: peerId }));
-          await new Promise(resolve => setTimeout(resolve, 200));
         } catch (error) {
           console.warn('Hangup delivery:', error);
         }
       }
 
       clearInterval(statsTimer);
+      statsTimer = null;
       clearInterval(window.callClock);
+      window.callClock = null;
       clearTimeout(connectionTimeout);
+      connectionTimeout = null;
       pendingIceCandidates = [];
       stopVoiceMeter();
 
       if (pc) {
+        clearTimeout(pc.__voxoraIceRecoveryTimer);
         pc.ontrack = null;
         pc.onicecandidate = null;
+        pc.oniceconnectionstatechange = null;
         pc.onconnectionstatechange = null;
-        pc.close();
+        try { pc.close(); } catch {}
       }
 
       if (localStream) {
@@ -1066,31 +1092,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           track.stop();
         });
       }
-
       if (remoteStream) remoteStream.getTracks().forEach(track => track.stop());
       if (audio) {
         audio.pause();
         audio.srcObject = null;
       }
 
+      const oldSocket = socket;
+      socket = null;
+      if (oldSocket && oldSocket.readyState < WebSocket.CLOSING) {
+        try { oldSocket.close(1000, 'Call ended'); } catch {}
+      }
+
       pc = null;
       audioSender = null;
       localStream = null;
       remoteStream = null;
-
-      if (socket && socket.readyState < WebSocket.CLOSING) socket.close();
-
+      callSeconds = 0;
+      callConnectedAt = null;
+      signalAttempts = 0;
+      recordFinalized = true;
+      setText('call-duration', '00:00');
       setStatusBadge('ENDED', 'weak');
       setVoiceIndicator('Ended', 'bg-status-weak');
       status(`Call ended (${outcome}). Returning to dashboard…`);
 
-      setTimeout(() => {
-        if (typeof window.voxoraNavigate === 'function') {
-          window.voxoraNavigate('/dashboard');
-        } else {
-          window.top.location.href = '/dashboard';
-        }
-      }, 1000);
+      // Navigate independently of history persistence or WebSocket shutdown.
+      setTimeout(navigateToDashboard, 700);
     }
 
     async function startCall() {
@@ -1107,6 +1135,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       try {
+        // Reserve this user's single signalling socket for the active call. Other
+        // screens' presence scripts must not replace it during route navigation.
+        sessionStorage.setItem('voxora_call_active', '1');
         await createCallRecord();
         await connectSocket();
 
@@ -1123,27 +1154,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           status('Calling...');
         }
       } catch (error) {
+        console.error('VOXORA call start failed:', error);
         status(error?.message || 'Unable to connect to call signalling.');
         setStatusBadge('ERROR', 'very-weak');
-        await saveCallRecord('failed', false);
-        console.error(error);
+        // A partial setup may already own a socket, peer connection or mic stream.
+        // Route all startup failures through the same complete, idempotent cleanup.
+        await stopCall(false, 'failed');
       }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      const debugStats = new URLSearchParams(location.search).get('debug') === '1';
+      document.getElementById('technical-stats')?.classList.toggle('hidden', !debugStats);
       renderActiveProfilePill();
-      document.getElementById('end-call-btn')?.addEventListener('click', () => stopCall(true));
-      document.getElementById('back-dashboard-link')?.addEventListener('click', event => {
-        if (!callEnded && (started || callRecordId)) {
-          event.preventDefault();
-          stopCall(true);
-        }
-      });
+      document.getElementById('end-call-btn')?.addEventListener('click', () => { void stopCall(true); });
+      // Navigation is not a hangup: the persistent calling iframe keeps WebRTC alive.
       loadPeerProfile();
       startCall();
     });
 
+    // This runs on actual document unload (tab/browser close), not React route changes:
+    // the shell keeps this iframe mounted while the user visits other screens.
     window.addEventListener('pagehide', () => {
+      sessionStorage.removeItem('voxora_call_active');
       if (!callEnded) {
         saveCallRecord(callConnectedAt ? 'completed' : 'cancelled', true);
         if (socket && socket.readyState === WebSocket.OPEN && peerId) {
