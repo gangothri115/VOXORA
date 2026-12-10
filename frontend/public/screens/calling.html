@@ -218,48 +218,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span class="wave-bar w-1.5 h-2 rounded-full bg-electric-blue opacity-40"></span>
       </div>
 
-      <!-- Compact Network Summary + Expandable Technical Statistics -->
-      <div id="technical-stats" class="w-full max-w-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
-        <button type="button" onclick="toggleStats()" aria-expanded="false" id="stats-toggle" class="w-full px-gutter-lg py-3 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
-          <div class="flex flex-wrap items-center gap-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
-            <span>Audio profile: <strong id="stat-mode">Negotiating</strong></span>
-            <span>Observed bitrate (up + down): <strong id="stat-bitrate">—</strong></span>
-            <span>Data: <strong id="stat-data">0.00 MB</strong></span>
-          </div>
-          <span class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary">
-            <span>Developer diagnostics</span>
-            <span id="stats-chevron" class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
-          </span>
-        </button>
-
-        <div id="stats-panel" class="hidden border-t border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg grid grid-cols-2 sm:grid-cols-3 gap-gutter-md">
-          <div>
-            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Upload Bitrate</p>
-            <p id="stat-up" class="font-mono text-mono-md tabular-nums">—</p>
-          </div>
-          <div>
-            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Download Bitrate</p>
-            <p id="stat-down" class="font-mono text-mono-md tabular-nums">—</p>
-          </div>
-          <div>
-            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Audio Data (sent + received)</p>
-            <p id="stat-est" class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary tabular-nums">0.00 MB</p>
-          </div>
-          <div>
-            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Packet Loss</p>
-            <p id="stat-loss" class="font-mono text-mono-md text-status-weak tabular-nums">—</p>
-          </div>
-          <div>
-            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Jitter</p>
-            <p id="stat-jitter" class="font-mono text-mono-md tabular-nums">—</p>
-          </div>
-          <div>
-            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Round-Trip Time</p>
-            <p id="stat-rtt" class="font-mono text-mono-md tabular-nums">—</p>
-          </div>
-        </div>
-      </div>
-
       <!-- Shown when user visits /calling directly without ?to= or ?from= -->
       <div id="no-peer-cta" class="hidden flex items-center gap-gutter-sm">
         <a href="/contacts" target="_top" class="px-gutter-lg py-2.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Open Contacts to Call</a>
@@ -282,9 +240,52 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span class="hidden sm:inline">End Call</span>
       </button>
     </footer>
+
+      <!-- Compact Network Summary + Expandable Technical Statistics -->
+      <div id="technical-stats" class="w-full max-w-xl rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+        <button type="button" onclick="toggleStats()" aria-expanded="true" id="stats-toggle" class="w-full px-gutter-lg py-3 flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+          <div class="flex flex-wrap items-center gap-gutter-md font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">
+            <span>Media profile: <strong id="stat-mode">Negotiating</strong></span>
+            <span>Observed bitrate (up + down): <strong id="stat-bitrate">—</strong></span>
+            <span>Data: <strong id="stat-data">0.00 MB</strong></span>
+          </div>
+          <span class="inline-flex items-center gap-1 font-label text-label-md text-light-primary dark:text-dark-primary">
+            <span>Developer diagnostics</span>
+            <span id="stats-chevron" class="material-symbols-outlined text-title-md" aria-hidden="true">expand_less</span>
+          </span>
+        </button>
+
+        <div id="stats-panel" class="border-t border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg grid grid-cols-2 sm:grid-cols-3 gap-gutter-md">
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Upload Bitrate</p>
+            <p id="stat-up" class="font-mono text-mono-md tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Download Bitrate</p>
+            <p id="stat-down" class="font-mono text-mono-md tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Media Data (sent + received)</p>
+            <p id="stat-est" class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary tabular-nums">0.00 MB</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Packet Loss</p>
+            <p id="stat-loss" class="font-mono text-mono-md text-status-weak tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Jitter</p>
+            <p id="stat-jitter" class="font-mono text-mono-md tabular-nums">—</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Round-Trip Time</p>
+            <p id="stat-rtt" class="font-mono text-mono-md tabular-nums">—</p>
+          </div>
+        </div>
+      </div>
   </div>
 
   <audio id="remote-audio" autoplay playsinline></audio>
+  <script src="/screens/call-stats.js"></script>
   <script>
     const API_BASE = window.VOXORA_API_BASE ||
       (['localhost', '127.0.0.1'].includes(location.hostname)
@@ -313,11 +314,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     let totalBytes = 0;
     let totalBytesSent = 0;
     let totalBytesReceived = 0;
+    let previousRtpCounters = new Map();
+    let statsSampleInFlight = false;
     let pendingIceCandidates = [];
     let connectionTimeout = null;
-    let measuredLoss = 0;
-    let measuredJitter = 0;
-    let measuredRtt = 0;
+    let measuredLoss = null;
+    let measuredJitter = null;
+    let measuredRtt = null;
     let meterCtx = null;
     let meterRaf = 0;
     let ringTimer = null;
@@ -483,11 +486,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (!callRecordId || !token || recordFinalized) return;
       recordFinalized = true;
       const id = callRecordId;
-      // Detailed WebRTC counters remain local developer diagnostics; only call
-      // outcome and duration are persisted to the account's call history.
+      // Persist the cumulative local RTP counters for this call. The API stores
+      // sent and received separately and derives the displayed MB total from them.
       const payload = {
         status: outcome,
-        duration_seconds: outcome === 'completed' ? callSeconds : 0,
+        duration_seconds: callConnectedAt ? callSeconds : 0,
+        bytes_sent: Math.max(0, Math.round(totalBytesSent)),
+        bytes_received: Math.max(0, Math.round(totalBytesReceived)),
+        packet_loss: Number.isFinite(measuredLoss) ? Math.max(0, Math.min(100, measuredLoss)) : 0,
+        jitter_ms: Number.isFinite(measuredJitter) ? Math.max(0, measuredJitter) : 0,
+        rtt_ms: Number.isFinite(measuredRtt) ? Math.max(0, measuredRtt) : 0,
       };
       try {
         const response = await fetch(`${API_BASE}/api/call-history/${id}`, {
@@ -908,62 +916,71 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }, 1000);
     }
 
-    let previousSent = 0;
-    let previousReceived = 0;
     let previousTime = 0;
 
     async function sampleStatsOnce() {
-      if (!pc) return;
+      if (!pc || statsSampleInFlight || typeof pc.getStats !== 'function') return;
+      statsSampleInFlight = true;
       try {
         const reports = await pc.getStats();
-        let sent = 0;
-        let received = 0;
+        let sentDelta = 0;
+        let receivedDelta = 0;
         let lost = 0;
         let packets = 0;
-        let jitter = 0;
-        let rtt = 0;
+        let jitterTotal = 0;
+        let jitterCount = 0;
+        let rtt = null;
         let codecId = null;
 
         reports.forEach(report => {
-          const isAudio = (report.kind || report.mediaType) === 'audio';
-          if ((report.type === 'outbound-rtp' || report.type === 'inbound-rtp') && isAudio) {
+          const kind = report.kind || report.mediaType;
+          const isMedia = kind === 'audio' || kind === 'video';
+          if (!isMedia) return;
+
+          if (report.type === 'outbound-rtp') {
             codecId = codecId || report.codecId || null;
+            const current = Number(report.bytesSent || 0);
+            const previous = previousRtpCounters.get(report.id);
+            sentDelta += window.voxoraCallStats.calculateCounterDelta(current, previous);
+            previousRtpCounters.set(report.id, current);
+          } else if (report.type === 'inbound-rtp') {
+            const current = Number(report.bytesReceived || 0);
+            const previous = previousRtpCounters.get(report.id);
+            receivedDelta += window.voxoraCallStats.calculateCounterDelta(current, previous);
+            previousRtpCounters.set(report.id, current);
+            lost += Math.max(0, Number(report.packetsLost || 0));
+            packets += Math.max(0, Number(report.packetsReceived || 0));
+            if (report.jitter != null && Number.isFinite(Number(report.jitter))) {
+              jitterTotal += Number(report.jitter) * 1000;
+              jitterCount++;
+            }
           }
-          if (report.type === 'outbound-rtp' && isAudio) {
-            sent += report.bytesSent || 0;
-          }
-          if (report.type === 'inbound-rtp' && isAudio) {
-            received += report.bytesReceived || 0;
-            lost += Math.max(0, report.packetsLost || 0);
-            packets += report.packetsReceived || 0;
-            jitter = report.jitter || jitter;
-          }
-          if (report.type === 'candidate-pair' && report.state === 'succeeded' && report.nominated) {
-            rtt = report.currentRoundTripTime || rtt;
+        });
+
+        reports.forEach(report => {
+          if (report.type === 'candidate-pair' && report.state === 'succeeded' && (report.nominated || report.selected) &&
+              report.currentRoundTripTime != null && Number.isFinite(Number(report.currentRoundTripTime))) {
+            rtt = Number(report.currentRoundTripTime) * 1000;
           }
         });
 
         const now = Date.now();
         const elapsed = previousTime ? (now - previousTime) / 1000 : 0;
-        const uploadKbps = elapsed > 0 ? Math.max(0, (sent - previousSent) * 8 / elapsed / 1000) : 0;
-        const downloadKbps = elapsed > 0 ? Math.max(0, (received - previousReceived) * 8 / elapsed / 1000) : 0;
-
-        previousSent = sent;
-        previousReceived = received;
+        const uploadKbps = elapsed > 0 ? window.voxoraCallStats.calculateBitrate(sentDelta, elapsed) : null;
+        const downloadKbps = elapsed > 0 ? window.voxoraCallStats.calculateBitrate(receivedDelta, elapsed) : null;
         previousTime = now;
+        totalBytesSent += sentDelta;
+        totalBytesReceived += receivedDelta;
+        totalBytes = totalBytesSent + totalBytesReceived;
 
-        totalBytesSent = sent;
-        totalBytesReceived = received;
-        totalBytes = sent + received;
-
-        measuredLoss = packets + lost ? (lost / (packets + lost) * 100) : 0;
-        measuredJitter = jitter * 1000;
-        measuredRtt = rtt * 1000;
+        measuredLoss = packets + lost ? (lost / (packets + lost) * 100) : null;
+        measuredJitter = jitterCount ? jitterTotal / jitterCount : null;
+        measuredRtt = rtt;
 
         const prefs = getNetworkPreferences();
         const codec = codecId ? reports.get(codecId) : null;
-        const codecName = codec?.mimeType?.replace(/^audio\//i, '') || 'Negotiated audio codec';
-        if (prefs.auto) {
+        const codecName = codec?.mimeType?.replace(/^audio\//i, '') || 'Negotiated media codec';
+        if (prefs.auto && jitterCount && measuredLoss !== null && measuredRtt !== null) {
           const adaptive = measuredLoss > 5 || measuredJitter > 40 || measuredRtt > 300
             ? 12000
             : measuredLoss > 2 || measuredJitter > 25 || measuredRtt > 180
@@ -971,40 +988,58 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               : 32000;
           await applyAudioBitrate(adaptive);
           setText('stat-mode', `${codecName} · adaptive target`);
-        } else {
+        } else if (!prefs.auto) {
           await applyAudioBitrate(getTargetBitrate(prefs));
           setText('stat-mode', `${codecName} · fixed ${prefs.mode}`);
+        } else {
+          setText('stat-mode', codecName);
         }
 
-        const mb = (totalBytes / 1048576).toFixed(2);
-        const loss = measuredLoss.toFixed(1);
+        const mb = window.voxoraCallStats.calculateUsageMb(totalBytesSent, totalBytesReceived);
+        setText('stat-bitrate', uploadKbps === null || downloadKbps === null
+          ? 'N/A' : `${(uploadKbps + downloadKbps).toFixed(1)} kbps`);
+        setText('stat-up', uploadKbps === null ? 'N/A' : `${uploadKbps.toFixed(1)} kbps`);
+        setText('stat-down', downloadKbps === null ? 'N/A' : `${downloadKbps.toFixed(1)} kbps`);
+        setText('stat-data', `${mb.toFixed(3)} MB`);
+        setText('stat-est', `${mb.toFixed(3)} MB`);
+        setText('stat-loss', measuredLoss === null ? 'N/A' : `${measuredLoss.toFixed(1)}%`);
+        setText('stat-jitter', measuredJitter === null ? 'N/A' : `${measuredJitter.toFixed(1)} ms`);
+        setText('stat-rtt', measuredRtt === null ? 'N/A' : `${measuredRtt.toFixed(1)} ms`);
 
-        setText('stat-bitrate', (uploadKbps + downloadKbps).toFixed(1) + ' kbps');
-        setText('stat-up', uploadKbps.toFixed(1) + ' kbps');
-        setText('stat-down', downloadKbps.toFixed(1) + ' kbps');
-        setText('stat-data', mb + ' MB');
-        setText('stat-est', mb + ' MB');
-        setText('stat-loss', loss + '%');
-        setText('stat-jitter', measuredJitter.toFixed(0) + ' ms');
-        setText('stat-rtt', measuredRtt.toFixed(0) + ' ms');
-
-        if (measuredLoss > 5 || measuredRtt > 300) {
+        if (measuredLoss !== null && measuredRtt !== null && (measuredLoss > 5 || measuredRtt > 300)) {
           setStatusBadge('WEAK', 'weak');
         } else {
           setStatusBadge('CONNECTED', 'excellent');
         }
       } catch (error) {
         console.warn('VOXORA stats collection failed:', error);
+      } finally {
+        statsSampleInFlight = false;
       }
     }
 
+    async function flushStatsBeforeEnd() {
+      const deadline = Date.now() + 500;
+      while (statsSampleInFlight && Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      await sampleStatsOnce();
+    }
+
     function startStats() {
-      clearInterval(statsTimer);
-      previousSent = 0;
-      previousReceived = 0;
+      if (statsTimer) return;
+      previousRtpCounters = new Map();
       previousTime = 0;
+      totalBytes = 0;
+      totalBytesSent = 0;
+      totalBytesReceived = 0;
+      setText('stat-up', 'N/A');
+      setText('stat-down', 'N/A');
+      setText('stat-loss', 'N/A');
+      setText('stat-jitter', 'N/A');
+      setText('stat-rtt', 'N/A');
       sampleStatsOnce();
-      statsTimer = setInterval(sampleStatsOnce, 2000);
+      statsTimer = setInterval(sampleStatsOnce, 1000);
     }
 
     function toggleMute() {
@@ -1055,9 +1090,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       clearRing();
       const outcome = explicitOutcome || (callConnectedAt ? 'completed' : 'cancelled');
 
-      // Capture local diagnostics and persist history without allowing a slow
-      // history request to block the End Call control or route transition.
-      void sampleStatsOnce();
+      // Stop polling first, take one final WebRTC snapshot, then persist before
+      // closing the peer connection. Network persistence remains non-blocking.
+      clearInterval(statsTimer);
+      statsTimer = null;
+      await flushStatsBeforeEnd();
       void saveCallRecord(outcome, false);
 
       if (notify && socket && socket.readyState === WebSocket.OPEN) {
@@ -1068,8 +1105,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
       }
 
-      clearInterval(statsTimer);
-      statsTimer = null;
       clearInterval(window.callClock);
       window.callClock = null;
       clearTimeout(connectionTimeout);
@@ -1164,8 +1199,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      const debugStats = new URLSearchParams(location.search).get('debug') === '1';
-      document.getElementById('technical-stats')?.classList.toggle('hidden', !debugStats);
+      document.getElementById('technical-stats')?.classList.remove('hidden');
       renderActiveProfilePill();
       document.getElementById('end-call-btn')?.addEventListener('click', () => { void stopCall(true); });
       // Navigation is not a hangup: the persistent calling iframe keeps WebRTC alive.
@@ -1177,15 +1211,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     // the shell keeps this iframe mounted while the user visits other screens.
     window.addEventListener('pagehide', () => {
       sessionStorage.removeItem('voxora_call_active');
+      clearInterval(statsTimer);
+      statsTimer = null;
+      clearInterval(window.callClock);
+      clearTimeout(connectionTimeout);
       if (!callEnded) {
+        // Keep the latest one-second sample and use keepalive while the document unloads.
         saveCallRecord(callConnectedAt ? 'completed' : 'cancelled', true);
         if (socket && socket.readyState === WebSocket.OPEN && peerId) {
-          socket.send(JSON.stringify({ type: 'hangup', to: peerId }));
+          try { socket.send(JSON.stringify({ type: 'hangup', to: peerId })); } catch {}
         }
       }
       stopVoiceMeter();
       if (localStream) localStream.getTracks().forEach(track => track.stop());
       if (pc) pc.close();
+      if (socket && socket.readyState < WebSocket.CLOSING) socket.close(1000, 'Call screen unloaded');
+      socket = null;
     });
   </script>
 </body></html>

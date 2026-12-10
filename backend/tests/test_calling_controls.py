@@ -172,16 +172,18 @@ def test_call_owns_the_single_signalling_socket_during_navigation():
     assert "sessionStorage.getItem('voxora_call_active') === '1'" in presence
 
 
-def test_developer_stats_are_local_and_not_uploaded():
+def test_live_network_stats_are_visible_and_persisted():
     html = CALLING.read_text(encoding="utf-8")
     assert 'getStats()' in html
-    assert "getElementById('technical-stats')?.classList.toggle('hidden', !debugStats)" in html
+    assert 'setInterval(sampleStatsOnce, 1000)' in html
+    assert 'id="technical-stats"' in html
+    assert 'id="stats-panel" class="border-t' in html
     payload_start = html.index("const payload = {", html.index("async function saveCallRecord"))
     payload_end = html.index("};", payload_start)
     payload = html[payload_start:payload_end]
-    assert "bytes_sent" not in payload
-    assert "bytes_received" not in payload
-    assert "packet_loss" not in payload
+    for field in ("bytes_sent", "bytes_received", "packet_loss", "jitter_ms", "rtt_ms"):
+        assert field in payload
+    assert 'await sampleStatsOnce();' in html
 
 
 def test_speaker_device_selection_is_disabled_without_set_sink_id():
@@ -213,3 +215,18 @@ def test_each_new_call_route_gets_a_fresh_call_document():
 def test_settings_keeps_incoming_call_presence_listener():
     settings = (PUBLIC / "screens" / "settings.html").read_text(encoding="utf-8")
     assert '<script src="/screens/call-presence.js"></script>' in settings
+
+def test_call_stats_helpers_are_loaded_and_usage_uses_all_media():
+    html = CALLING.read_text(encoding="utf-8")
+    helper = PUBLIC / "screens" / "call-stats.js"
+    assert helper.exists()
+    assert 'src="/screens/call-stats.js"' in html
+    assert "report.type === 'outbound-rtp'" in html
+    assert "report.type === 'inbound-rtp'" in html
+    assert "kind === 'video'" in html
+    assert "N/A" in html
+
+
+def test_dashboard_recent_calls_displays_saved_usage_amount():
+    dashboard = (PUBLIC / "screens" / "dashboard.js").read_text(encoding="utf-8")
+    assert "Number(call.data_mb || 0).toFixed(3)" in dashboard

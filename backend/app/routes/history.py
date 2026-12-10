@@ -168,12 +168,12 @@ def finish_record(
 
     row.status = data.status
     row.ended_at = datetime.now(timezone.utc)
-    row.duration_seconds = data.duration_seconds if data.status == "completed" else 0
-    row.bytes_sent = data.bytes_sent if data.status == "completed" else 0
-    row.bytes_received = data.bytes_received if data.status == "completed" else 0
-    row.packet_loss = data.packet_loss if data.status == "completed" else 0
-    row.jitter_ms = data.jitter_ms if data.status == "completed" else 0
-    row.rtt_ms = data.rtt_ms if data.status == "completed" else 0
+    row.duration_seconds = data.duration_seconds
+    row.bytes_sent = data.bytes_sent
+    row.bytes_received = data.bytes_received
+    row.packet_loss = data.packet_loss
+    row.jitter_ms = data.jitter_ms
+    row.rtt_ms = data.rtt_ms
 
     db.commit()
     db.refresh(row)

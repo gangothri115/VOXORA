@@ -28,6 +28,8 @@ def test_register_login_contacts_history_logout_flow(client):
     assert done.status_code == 200
     hist = client.get("/api/call-history", headers=h).json()
     assert len(hist) == 1 and hist[0]["status"] == "completed" and hist[0]["peer_id"] == ub["id"]
+    assert hist[0]["bytes_sent"] == 100 and hist[0]["bytes_received"] == 200
+    assert hist[0]["data_mb"] == round(300 / 1048576, 4)
 
     assert client.post("/api/auth/logout", headers=h).status_code == 200
     assert client.get("/api/auth/me", headers=h).status_code == 401      # token revoked immediately
@@ -104,3 +106,21 @@ def test_delete_account_removes_access_and_data(client):
     assert client.get("/api/auth/me", headers=ha).status_code == 401
     assert client.get("/api/contacts", headers=hb).json() == []
     assert client.post("/api/auth/login", json={"email": "ann@example.com", "password": "password123"}).status_code == 401
+
+def test_unexpected_connected_call_keeps_measured_usage_in_history(client):
+    ua, ha, _ = register(client, "Ann Lee", "ann-usage@example.com")
+    ub, _, _ = register(client, "Bob Ray", "bob-usage@example.com")
+    client.post("/api/contacts", headers=ha, json={"name": "Bob", "voxora_id": ub["voxora_id"]})
+    rec = client.post("/api/call-history", headers=ha, json={"peer_id": ub["id"], "direction": "incoming"}).json()
+    done = client.patch(f"/api/call-history/{rec['id']}", headers=ha, json={
+        "status": "failed", "duration_seconds": 9, "bytes_sent": 4096,
+        "bytes_received": 8192, "packet_loss": 1.5, "jitter_ms": 8, "rtt_ms": 45,
+    })
+    assert done.status_code == 200
+    assert done.json()["data_mb"] == round(12288 / 1048576, 4)
+    assert done.json()["duration_seconds"] == 9
+    # The saved amount is returned by the normal history endpoint after reload.
+    saved = client.get("/api/call-history", headers=ha).json()[0]
+    assert saved["bytes_sent"] == 4096
+    assert saved["bytes_received"] == 8192
+    assert saved["data_mb"] == done.json()["data_mb"]
