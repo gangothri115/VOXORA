@@ -1,6 +1,6 @@
 // VOXORA service worker. Network-first for static app shell only;
 // authentication screens, query-parameterized URLs, API, and WebSocket traffic are never cached.
-const CACHE = 'voxora-cache-v6';
+const CACHE = 'voxora-cache-v7';
 const PRECACHE = ['/manifest.webmanifest', '/voxora-icon.svg'];
 
 self.addEventListener('install', event => {
@@ -37,4 +37,41 @@ self.addEventListener('fetch', event => {
       new Response('VOXORA is unavailable offline.', { status: 503, headers: { 'Content-Type': 'text/plain' } })
     )
   );
+});
+
+
+// Generic opt-in incoming-call notifications. Clicking opens the app only;
+// answering always requires the user to interact with the in-app call prompt.
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch {}
+  const options = {
+    body: 'Incoming call. Open VOXORA to respond.',
+    icon: '/icon-192.png',
+    badge: '/voxora-icon.svg',
+    tag: 'voxora-incoming-call',
+    renotify: true,
+    data: { url: '/dashboard' },
+  };
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (windows.some(client => client.visibilityState === 'visible')) return;
+    await self.registration.showNotification('VOXORA', options);
+  })());
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const target = new URL('/dashboard', self.location.origin).href;
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if ('focus' in client) {
+        await client.focus();
+        if ('navigate' in client) await client.navigate(target);
+        return;
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(target);
+  })());
 });

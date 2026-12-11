@@ -59,7 +59,7 @@ npm run build      # production build in frontend/dist
 ```
 
 ## Environment variables (`backend/.env`)
-See `.env.example` if present. Required: `DATABASE_URL`, `JWT_SECRET` (32+ chars). Recommended: `CORS_ORIGINS`, `TURN_URL`/`TURN_USERNAME`/`TURN_CREDENTIAL`.
+See `.env.example` if present. Required: `DATABASE_URL`, `JWT_SECRET` (32+ chars). Recommended: `CORS_ORIGINS`, `TURN_URL`/`TURN_USERNAME`/`TURN_CREDENTIAL`. Optional for Web Push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
 
 ## Database migrations
 `python migrate.py` after every update (and once on a fresh PostgreSQL database). It only creates missing tables/columns/indexes; it never drops or rewrites data. It is idempotent, PostgreSQL-aware (real boolean defaults, `IF NOT EXISTS`, single transaction) and does not move data between databases: to switch an existing deployment from MySQL to PostgreSQL you must export/import the data separately. `create_all()` alone does **not** alter existing tables.
@@ -67,7 +67,7 @@ See `.env.example` if present. Required: `DATABASE_URL`, `JWT_SECRET` (32+ chars
 ## Testing
 ```bash
 cd backend && source .venv/bin/activate
-python -m pytest tests -v                        # API, authorization, privacy enforcement, WebSocket tests (temporary SQLite DB)
+python -m pytest tests -v                        # API, authorization, privacy enforcement, WebSocket and push tests (temporary SQLite DB)
 ```
 Optional real-PostgreSQL checks: point `TEST_POSTGRES_URL` at a **disposable** PostgreSQL database; `tests/test_database_config.py` then also runs migration tests inside a throwaway schema it creates and drops. They are skipped when the variable is unset.
 ```bash
@@ -90,10 +90,17 @@ Calls are never dropped and the caller is never told "offline" because of these 
 **Limitation:** these rules govern VOXORA browser calls only. They cannot affect SIM/cellular calls or other apps.
 
 ## WebRTC / STUN / TURN
-`/api/call-config` (authenticated) returns ICE servers from `.env`. For production configure a TURN server (e.g. coturn, with TLS on 443/5349). Test relay-only via `?turnTest=1`. Browsers require HTTPS (or localhost) for microphone access.
+`/api/call-config` (authenticated) returns ICE servers from `.env`. Calls are audio-only. The audio sender applies conservative bitrate caps (12/20/32 kbps) through `RTCRtpSender.setParameters` where supported; the developer diagnostics panel reports the negotiated audio codec and is hidden unless `/calling?to=USER_ID&debug=1` is used. Detailed WebRTC byte/loss/jitter/RTT counters stay in the browser and are not uploaded to call history. VOXORA does not force a codec or DTX setting because there is no portable Web API switch; it does not rewrite SDP to force either. For production configure a TURN server (e.g. coturn, with TLS on 443/5349). Test relay-only via `?turnTest=1`. Browsers require HTTPS (or localhost) for microphone access.
 
-## PWA
-Manifest + icons + service worker (`sw.js`, network-first; API/WebSocket traffic is never cached). Browser PWAs cannot receive calls while the browser is closed or run in the background reliably.
+## PWA and optional Web Push
+Manifest + icons + service worker (`sw.js`, network-first; API/WebSocket traffic is never cached). Users can explicitly enable or disable generic incoming-call Web Push in Settings. Only the browser push endpoint and encryption keys are stored; the notification contains no caller identity and tapping it opens the dashboard without accepting the call. After the app reconnects, a still-pending call is delivered over the authenticated WebSocket.
+
+Web Push requires HTTPS, browser support, notification permission, and server VAPID keys:
+- `VAPID_PUBLIC_KEY` — public application-server key (also returned to authenticated clients)
+- `VAPID_PRIVATE_KEY` — private VAPID key; keep secret
+- `VAPID_SUBJECT` — contact URI such as `mailto:admin@example.com`
+
+Install dependencies from `requirements.txt`, then configure these values in the backend host. Do not commit VAPID private keys. Push is best-effort: browser/OS delivery is not guaranteed, TTL is short, and it cannot keep WebRTC alive. A user must open VOXORA and accept the call. Browser/PWA support differs across Android, iOS, desktop and installed-browser states; native apps may be needed for reliable background calling.
 
 ## Production deployment
 - Serve the built `frontend/dist` and proxy `/api` and `/ws` to uvicorn on the **same origin** over HTTPS (WSS automatic). Otherwise set `window.VOXORA_API_BASE` in `frontend/public/config.js`.
@@ -107,8 +114,23 @@ Argon2 hashes; JWT with expiry; all data routes scoped to the authenticated user
 - Two-factor authentication, session revocation, account deletion, weekly digest emails and automatic adaptive bitrate: **not implemented** (controls are disabled and labelled).
 - Interface translation: language is saved to the account but the UI is English-only.
 - Only completed calls are recorded in history; missed/rejected/failed calls are not.
-- ICE restart is initiated by the caller side only; signalling reconnect is bounded (4 tries).
-- Ticket store, connection table and rate limiters are in-memory: run a single uvicorn worker.
+- ICE restart is initiated by the caller side only; signalling reconnect is bounded (4 tries); the server waits 12 seconds before declaring a peer disconnected.
+- Ticket store, connection table, active/pending calls and rate limiters are in-memory: run a single uvicorn worker. They reset on process restart; multi-instance/multi-worker deployments need a shared store and pub/sub. Render Free services may sleep, so calls and push-triggered reconnects are not guaranteed while the service is asleep.
+- Web Push subscriptions are persisted, but pending-call state is in memory. If the backend restarts or sleeps before the user opens the app, the pending call is lost. Push delivery is best-effort and cannot keep a WebRTC call alive.
 - No AI model is connected; the assistant is rule-based.
 - Audio device choices are stored per browser, not per account.
 - `network-mode.html` remains routable but is not linked from the sidebar.
+
+
+## Safe deployment checklist (do not run against production until reviewed)
+1. Back up the database and verify `DATABASE_URL` points to the intended Neon/PostgreSQL database.
+2. Install the updated backend requirements.
+3. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` only if Web Push is wanted. Keep the private key secret and use the matching public/private pair.
+4. Run `python migrate.py` from `backend/`. This adds the `push_subscriptions` table if missing and does not drop or rewrite existing tables.
+5. Deploy backend and frontend together; keep the existing `frontend/public/config.js` API base and `frontend/vercel.json` routing.
+6. Test with two accounts and two browsers/devices: foreground incoming call, accepted/rejected call, route change during an active call, offline push click, and opt-out.
+7. Confirm browser/device support separately. Do not assume a push notification means WebRTC is running.
+
+The in-memory rate limiter is per process and resets when the process restarts. It is not a distributed abuse-prevention layer; use a shared limiter such as Redis before scaling beyond one backend process.
+
+See [`DEPLOYMENT_NOTES.md`](DEPLOYMENT_NOTES.md) for the exact environment-variable, Neon migration, local verification and two-device checklist.

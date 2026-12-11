@@ -1,8 +1,11 @@
 *{box-sizing:border-box}
 html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}
 @supports (height:100dvh){html,body,#root{height:100dvh}}
-/* The screen iframe fills the shell exactly; the screen itself owns the single scrollbar. */
+/* Visited screens stay mounted in hidden iframes so an active WebRTC call is not
+   destroyed by client-side navigation. Only the selected screen is displayed. */
+.voxora-screen-host{position:relative;width:100%;height:100%;overflow:hidden}
 iframe,.voxora-frame{display:block;width:100%;height:100%;border:0;background:#101827}
+.voxora-screen-host>.voxora-frame{position:absolute;inset:0}
 
 /* Floating connectivity indicator — never covers nav, call controls or content */
 .voxora-conn{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:74px;z-index:99999;display:inline-flex;align-items:center;gap:2px;max-width:calc(100vw - 28px);padding:6px 12px;border-radius:9999px;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.01em;color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;white-space:nowrap;background:#087f5b}

@@ -93,7 +93,7 @@ def test_boolean_server_defaults_are_portable():
     assert "DEFAULT false" in ddl
     assert "DEFAULT '0'" not in ddl and "DEFAULT 0" not in ddl
     ddl = str(CreateTable(Base.metadata.tables["users"]).compile(dialect=sqlite.dialect()))
-    assert "DEFAULT 0" in ddl  # SQLite/MySQL keep the original numeric default
+    assert "DEFAULT (0)" in ddl  # SQLite renders the numeric Boolean default with parentheses
 
 
 def test_migration_ddl_uses_boolean_literal_on_postgres_only():
@@ -232,3 +232,24 @@ class TestRealPostgres:
         with pg_engine.connect() as c:
             row = c.execute(text("SELECT email, email_verified, totp_enabled, auth_provider FROM users")).one()
             assert tuple(row) == ("ann@example.test", False, False, "local")
+
+def test_call_history_migration_adds_usage_columns_and_preserves_rows(sqlite_engine):
+    with sqlite_engine.begin() as c:
+        c.execute(text("""CREATE TABLE users (
+            id INTEGER PRIMARY KEY, name VARCHAR(100) NOT NULL, email VARCHAR(255) NOT NULL UNIQUE,
+            voxora_id VARCHAR(32) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL,
+            is_active BOOLEAN NOT NULL DEFAULT 1, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)"""))
+        c.execute(text("""CREATE TABLE call_records (
+            id INTEGER PRIMARY KEY, owner_id INTEGER NOT NULL, peer_id INTEGER NOT NULL,
+            peer_name VARCHAR(100) NOT NULL, direction VARCHAR(10) NOT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'completed', started_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            ended_at DATETIME NULL)"""))
+        c.execute(text("INSERT INTO users (id,name,email,voxora_id,password_hash) VALUES (1,'Ann','ann-mig@example.test','@ann_mig','hash')"))
+        c.execute(text("INSERT INTO call_records (id,owner_id,peer_id,peer_name,direction,status) VALUES (1,1,2,'Bob','outgoing','completed')"))
+
+    migrate.run_migration(sqlite_engine)
+    cols = {c["name"] for c in inspect(sqlite_engine).get_columns("call_records")}
+    assert {"duration_seconds", "bytes_sent", "bytes_received", "packet_loss", "jitter_ms", "rtt_ms"} <= cols
+    with sqlite_engine.connect() as c:
+        row = c.execute(text("SELECT id, bytes_sent, bytes_received, duration_seconds FROM call_records WHERE id=1")).one()
+        assert tuple(row) == (1, 0, 0, 0)

@@ -9,11 +9,13 @@ from app.models.call_record import CallRecord
 from app.models.user_preferences import UserPreferences
 from app.models.user_session import UserSession
 from app.models.auth_token import AuthToken
+from app.models.push_subscription import PushSubscription
 from app.routes.auth import router as auth_router
 from app.routes.contacts import router as contacts_router
 from app.routes.calls import router as calls_router
 from app.routes.history import router as history_router
 from app.routes.preferences import router as preferences_router
+from app.routes.push import router as push_router
 
 # create_all only creates MISSING tables (e.g. user_preferences). It never alters existing
 # tables, so column additions live in backend/migrate.py -- run it after pulling updates.
@@ -43,6 +45,7 @@ app.include_router(contacts_router)
 app.include_router(calls_router)
 app.include_router(history_router)
 app.include_router(preferences_router)
+app.include_router(push_router)
 
 @app.get("/health")
 def health():

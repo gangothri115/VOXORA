@@ -16,6 +16,7 @@ import app.models.call_record  # noqa: F401
 import app.models.user_preferences  # noqa: F401
 import app.models.user_session  # noqa: F401
 import app.models.auth_token  # noqa: F401
+import app.models.push_subscription  # noqa: F401
 
 
 def false_literal(dialect_name: str) -> str:
@@ -33,6 +34,18 @@ def user_column_ddl(dialect_name: str) -> list[tuple[str, str]]:
         ("recovery_codes_hash", "recovery_codes_hash VARCHAR(2000) NULL"),
         ("auth_provider", "auth_provider VARCHAR(20) NOT NULL DEFAULT 'local'"),
         ("google_sub", "google_sub VARCHAR(128) NULL"),
+    ]
+
+
+def call_record_column_ddl() -> list[tuple[str, str]]:
+    """Add telemetry columns to older call-history tables."""
+    return [
+        ("duration_seconds", "duration_seconds INTEGER NOT NULL DEFAULT 0"),
+        ("bytes_sent", "bytes_sent BIGINT NOT NULL DEFAULT 0"),
+        ("bytes_received", "bytes_received BIGINT NOT NULL DEFAULT 0"),
+        ("packet_loss", "packet_loss FLOAT NOT NULL DEFAULT 0"),
+        ("jitter_ms", "jitter_ms FLOAT NOT NULL DEFAULT 0"),
+        ("rtt_ms", "rtt_ms FLOAT NOT NULL DEFAULT 0"),
     ]
 
 
@@ -88,6 +101,12 @@ def run_migration(eng: Engine) -> None:
                 print(f"Added users.{col_name}.")
             else:
                 print(f"users.{col_name} already present.")
+
+        for col_name, ddl in call_record_column_ddl():
+            if _add_column_if_missing(conn, "call_records", col_name, ddl):
+                print(f"Added call_records.{col_name}.")
+            else:
+                print(f"call_records.{col_name} already present.")
 
         if unique_covers(conn, "users", ["google_sub"]):
             print("Unique index on users.google_sub already present.")

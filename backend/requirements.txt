@@ -7,3 +7,4 @@ python-dotenv
 pydantic[email]
 argon2-cffi
 python-jose[cryptography]
+pywebpush>=2.0,<3

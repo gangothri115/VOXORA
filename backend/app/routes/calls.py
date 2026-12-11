@@ -18,6 +18,7 @@ from app.services.privacy_policy import Decision, decide_incoming
 from app.services.rate_limit import RateLimiter
 from app.services.relations import has_contact, users_related
 from app.services.ws_tickets import consume_ticket
+from app.routes.push import send_incoming_call_push
 
 router = APIRouter(tags=["Voice Calls"])
 connections: dict[int, WebSocket] = {}
@@ -25,6 +26,8 @@ connection_sessions: dict[int, str] = {}   # user_id -> session id of the live s
 MAX_WS_MESSAGE_BYTES = 65536   # SDP/ICE messages are far smaller
 # Active/pending calls keyed by ordered pair (min(a, b), max(a, b))
 active_calls: dict[tuple[int, int], dict] = {}
+_call_request_limiter = RateLimiter(limit=20, window_seconds=60)
+_profile_lookup_limiter = RateLimiter(limit=60, window_seconds=60)
 
 
 def _pair(a: int, b: int) -> tuple[int, int]:
@@ -175,6 +178,21 @@ async def call_socket(websocket: WebSocket):
             "user_id": user_id,
         })
 
+        # A user may have opened the PWA after tapping a Web Push notification.
+        # Deliver the still-ringing call only after the authenticated socket exists.
+        for pair, pending in list(active_calls.items()):
+            if pending.get("callee") == user_id and pending.get("state") == "ringing" and pending.get("pending_delivery"):
+                delivered = await send_to(user_id, {
+                    "type": "incoming_call",
+                    "from": pending["caller"],
+                    "from_name": pending.get("from_name", "VOXORA user"),
+                    "silent": pending.get("silent", False),
+                    "suppressed": pending.get("suppressed", False),
+                    "reason": pending.get("reason", "normal"),
+                })
+                if delivered:
+                    pending["pending_delivery"] = False
+
         limiter = RateLimiter(limit=300, window_seconds=10)
 
         while True:
@@ -210,13 +228,19 @@ async def call_socket(websocket: WebSocket):
             pair = _pair(user_id, target)
 
             if kind == "call":
+                if not _call_request_limiter.allow(str(user_id)):
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "Unable to place a call right now. Please try again shortly.",
+                    })
+                    continue
                 exists, decision, hide_busy = await run_in_threadpool(
                     _lookup_policy_and_target, target, user_id
                 )
                 if not exists:
                     await websocket.send_json({
                         "type": "error",
-                        "message": "Recipient not found",
+                        "message": "Unable to place a call to this VOXORA ID.",
                     })
                     continue
 
@@ -224,7 +248,7 @@ async def call_socket(websocket: WebSocket):
                 if not await run_in_threadpool(_caller_has_contact, user_id, target):
                     await websocket.send_json({
                         "type": "error",
-                        "message": "Add this user to your contacts before calling.",
+                        "message": "Unable to place a call to this VOXORA ID.",
                     })
                     continue
 
@@ -259,6 +283,10 @@ async def call_socket(websocket: WebSocket):
                             "caller": user_id,
                             "callee": target,
                             "state": "ringing",
+                            "from_name": user_name,
+                            "silent": True,
+                            "suppressed": True,
+                            "reason": "busy_hidden",
                         }
                     await websocket.send_json({
                         "type": "ringing" if delivered else "offline",
@@ -274,12 +302,24 @@ async def call_socket(websocket: WebSocket):
                     "suppressed": decision.suppressed,
                     "reason": decision.reason,
                 })
-                if delivered:
+                # Push is sent for opted-in users even when the socket write succeeds;
+                # the service worker suppresses the notification while an app window is visible.
+                push_sent = await run_in_threadpool(send_incoming_call_push, target)
+                if delivered or push_sent:
                     active_calls[pair] = {
                         "caller": user_id,
                         "callee": target,
                         "state": "ringing",
+                        "pending_delivery": not delivered,
+                        "from_name": user_name,
+                        "silent": decision.silent,
+                        "suppressed": decision.suppressed,
+                        "reason": decision.reason,
                     }
+                if not delivered and push_sent:
+                    # The generic notification opens the app; it never answers.
+                    # The pending call is delivered after authenticated WS reconnect.
+                    delivered = True
 
                 await websocket.send_json({
                     "type": "ringing" if delivered else "offline",
@@ -368,9 +408,9 @@ async def call_socket(websocket: WebSocket):
             connections.pop(user_id, None)
             connection_sessions.pop(user_id, None)
 
-            # Allow a short WebSocket handoff window when a user
-            # moves from the dashboard/contacts page into the calling screen.
-            await asyncio.sleep(4)
+            # Grace period for a transient network drop or page-to-page socket handoff.
+            # The client retries signalling with bounded backoff for up to ~10 seconds.
+            await asyncio.sleep(12)
 
             # Notify active peers only if the user did not reconnect.
             if user_id not in connections:
@@ -383,6 +423,8 @@ async def call_socket(websocket: WebSocket):
 
 @router.get("/api/call-profile/{user_id}")
 def get_call_profile(user_id: int, current_user: User = Depends(get_current_user)):
+    if not _profile_lookup_limiter.allow(str(current_user.id)):
+        raise HTTPException(status_code=429, detail="Please wait before looking up another call profile")
     db = SessionLocal()
     try:
         target = db.get(User, user_id)

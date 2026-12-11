@@ -80,11 +80,43 @@ function ConnectivityStatus() {
   );
 }
 
-function Frame() {
+function ScreenHost() {
   const loc = useLocation();
   const navigate = useNavigate();
   const [sessionValid, setSessionValid] = useState(() => hasValidLocalToken());
+  const [loadedScreens, setLoadedScreens] = useState(() => new Set());
+  const [screenSources, setScreenSources] = useState({});
   const file = loc.pathname.split('/').filter(Boolean)[0] || (sessionValid ? 'dashboard' : 'authentication');
+
+  useEffect(() => {
+    setLoadedScreens(previous => {
+      const next = new Set(previous);
+      next.add(file);
+      return next;
+    });
+    // A call screen is loaded only when entering a call. Once loaded, its iframe
+    // remains mounted while other screens are shown, preserving WebRTC and signalling.
+    if (file === 'calling') {
+      // Keep the calling iframe alive while navigating away during a call, but
+      // give every new /calling history entry a fresh document and fresh call
+      // state. This prevents a completed call's flags/timers/socket being reused.
+      const callParams = new URLSearchParams(loc.search);
+      callParams.set('_voxora_call_instance', loc.key || 'initial');
+      setScreenSources(previous => ({
+        ...previous,
+        calling: `/screens/calling.html?${callParams.toString()}${loc.hash}`,
+      }));
+    } else if (file === 'authentication') {
+      setScreenSources(previous => ({
+        ...previous,
+        authentication: `/screens/authentication.html${loc.search}${loc.hash}`,
+      }));
+    } else {
+      setScreenSources(previous => previous[file] ? previous : ({
+        ...previous, [file]: `/screens/${file}.html`,
+      }));
+    }
+  }, [file, loc.search, loc.hash, loc.key]);
 
   useEffect(() => {
     const handleMessage = event => {
@@ -113,9 +145,7 @@ function Frame() {
     const localValid = hasValidLocalToken();
     setSessionValid(localValid);
     if (!localValid) {
-      if (localStorage.getItem('voxora_access_token')) {
-        clearSessionStorage();
-      }
+      if (localStorage.getItem('voxora_access_token')) clearSessionStorage();
       return;
     }
 
@@ -123,44 +153,64 @@ function Frame() {
     const token = localStorage.getItem('voxora_access_token');
     fetch(`${getApiBase()}/api/auth/me`, {
       headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(res => {
-        if (cancelled) return;
-        if (res.status === 401) {
-          clearSessionStorage();
-          setSessionValid(false);
-          if (!publicScreens.has(file)) {
-            navigate('/authentication', { replace: true });
-          }
-        }
-      })
-      .catch(() => {
-        // Offline or unreachable backend: preserve local session state until online.
-      });
-
-    return () => {
-      cancelled = true;
-    };
+    }).then(res => {
+      if (cancelled) return;
+      if (res.status === 401) {
+        clearSessionStorage();
+        setSessionValid(false);
+        if (!publicScreens.has(file)) navigate('/authentication', { replace: true });
+      }
+    }).catch(() => {
+      // Offline or unreachable backend: preserve local session state until online.
+    });
+    return () => { cancelled = true; };
   }, [loc.pathname, file, navigate]);
 
   const params = new URLSearchParams(loc.search);
   const authFlowQuery = params.has('token') || params.has('tab') || params.has('oauth_code') || params.has('oauth_2fa');
 
+  useEffect(() => {
+    // Only the visible screen owns the lightweight incoming-call presence socket.
+    // The calling screen owns its dedicated call-signalling socket.
+    const active = file;
+    document.querySelectorAll('iframe[data-voxora-screen]').forEach(frame => {
+      try {
+        frame.contentWindow?.postMessage({
+          type: 'voxora:screen-active',
+          active: frame.dataset.voxoraScreen === active,
+        }, window.location.origin);
+      } catch {}
+    });
+  }, [file, loadedScreens]);
+
   if (!publicScreens.has(file) && !sessionValid) {
     return <Navigate to="/authentication" replace />;
   }
-
   if (file === 'authentication' && sessionValid && !authFlowQuery) {
     return <Navigate to="/dashboard" replace />;
   }
 
   return (
-    <iframe
-      key={file}
-      title={`VOXORA ${file} screen`}
-      src={`/screens/${file}.html${loc.search}${loc.hash}`}
-      className="voxora-frame"
-    />
+    <div className="voxora-screen-host">
+      {screens.filter(slug => loadedScreens.has(slug)).map(slug => (
+        <iframe
+          key={slug}
+          data-voxora-screen={slug}
+          title={`VOXORA ${slug} screen`}
+          src={screenSources[slug] || `/screens/${slug}.html`}
+          className="voxora-frame"
+          style={{ display: slug === file ? 'block' : 'none' }}
+          aria-hidden={slug !== file}
+          tabIndex={slug === file ? 0 : -1}
+          onLoad={event => {
+            event.currentTarget.contentWindow?.postMessage({
+              type: 'voxora:screen-active',
+              active: slug === file,
+            }, window.location.origin);
+          }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -173,10 +223,11 @@ function App() {
   return (
     <BrowserRouter>
       <ConnectivityStatus />
+      <ScreenHost />
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         {screens.map(slug => (
-          <Route key={slug} path={`/${slug}`} element={<Frame />} />
+          <Route key={slug} path={`/${slug}`} element={null} />
         ))}
         <Route path="*" element={<RootRedirect />} />
       </Routes>

@@ -31,3 +31,17 @@ See README "Known limitations".
 - Python `compileall` of backend + tests: passed. `unittest tests.test_privacy_policy`: 6/6 passed.
 - `node --check` on every shared JS file and every inline script: passed. Script-reference/duplicate check: passed.
 ### NOT run: `pytest` (API + WebSocket tests), `npm run build`, browser/two-user call test. Run them locally (see README).
+
+
+## One-chat implementation pass (source changes)
+- Increased server-side disconnect grace to 12 seconds to cover the client's bounded signalling reconnect backoff.
+- Added a persistent iframe screen host in the React shell. Visited screens remain mounted while hidden, so navigating away from Calling no longer unloads its WebRTC document. Only the visible screen owns the incoming-call presence socket.
+- Incoming-call presence scripts now respond to the shell's active-screen message. Added presence script to authenticated screens that did not previously include it.
+- Removed the Calling screen's Back-link hangup behavior; explicit End Call remains the hangup action. Call bar order is now Speaker, Mute, End Call.
+- Added opt-in/out Web Push endpoints, persisted browser subscriptions, generic push notifications, service-worker click-to-open behavior, and best-effort delivery of pending ringing calls after an authenticated reconnect. Push never auto-answers and does not include caller identity.
+- Added push subscription cleanup on account deletion and documented VAPID environment variables, migration and platform limitations. Detailed WebRTC stats are local-only developer diagnostics (`debug=1`), and call history now persists outcome/duration without uploading media byte/loss/jitter/RTT counters.
+- Added static/API/WebSocket tests for persistent calling screens and push opt-in/pending delivery.
+
+## Validation status for this pass
+- Source-level changes have been made; full backend test suite and frontend production build still require dependency installation and execution in a project environment. The current analysis environment is missing `python-jose` and `frontend/node_modules`, so these checks cannot yet be reported as passed.
+- Browser/device tests, real Web Push delivery, and two-device WebRTC calls remain unverified. Do not deploy until the local verification checklist in README is completed.
