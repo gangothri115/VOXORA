@@ -1,136 +1,683 @@
 # VOXORA
+
 **Clear Voice. Less Data. More Privacy.**
 
-Privacy-focused, low-bandwidth, browser-based voice calling (WebRTC audio, WebSocket signalling, FastAPI backend on PostgreSQL in production, SQLite for local dev/tests, MySQL still supported, React/Vite shell hosting individual HTML screens).
+VOXORA is a privacy-focused, low-bandwidth, browser-based voice-calling application. It uses WebRTC for real-time audio communication, WebSocket for call signalling, and a FastAPI backend for authentication, contacts, call management and analytics.
+
+The application is designed to provide secure voice communication with low-bandwidth options, call privacy controls, real-time network monitoring and usage analytics.
 
 ## Features
-- Registration, login (Argon2 password hashing, JWT), profile
-- Contacts with category, favourite, **priority** and **emergency** flags
-- Real-time voice calls (WebRTC/Opus, STUN/TURN) with WebSocket signalling
-- Call history and analytics from real recorded call data (RTT/jitter/loss where the browser reports them)
-- **Account preferences stored in the database**: theme, language, privacy settings (restored on any browser after login)
-- **Smart Call Privacy enforced by the backend** for VOXORA calls: availability mode, silent mode, priority/emergency contacts
-- Audio settings: real microphone/speaker listing, live microphone level test, speaker test tone, echo/noise/gain options
-- Rule-based diagnostics assistant (no AI model connected)
-- Installable PWA (network-first service worker)
+
+- User registration and login with Argon2 password hashing and JWT authentication.
+- User profiles and account management.
+- Contact management with categories, favourites, priority and emergency contact flags.
+- Real-time, audio-only voice calling using WebRTC and Opus.
+- WebSocket-based call signalling.
+- STUN/TURN support for network connectivity.
+- Call history and call analytics.
+- Live network monitoring during calls.
+- Network statistics including upload/download data, packet loss, jitter and round-trip time (RTT).
+- Call data usage tracking and database persistence.
+- Account preferences stored in the database, including theme, language and privacy settings.
+- Smart Call Privacy with availability modes, silent mode and priority/emergency contact rules.
+- Audio settings with microphone and speaker selection, microphone level testing and speaker testing.
+- Echo, noise and microphone gain options.
+- Rule-based diagnostics assistant.
+- Installable Progressive Web Application (PWA).
+- Optional Web Push notifications for incoming calls.
+- Responsive interface for desktop and mobile devices.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, Vite, JavaScript |
+| UI and Styling | HTML5, CSS3, Tailwind CSS |
+| Backend | Python, FastAPI |
+| Database | PostgreSQL, SQLite, MySQL |
+| ORM | SQLAlchemy |
+| Real-Time Communication | WebRTC, WebSocket |
+| Audio Communication | WebRTC Audio, Opus |
+| Authentication | JWT, Argon2 |
+| Push Notifications | Web Push API, VAPID |
+| Progressive Web App | PWA, Service Worker |
+| Deployment | Vercel (Frontend), Render (Backend) |
+
+**Note:** Tailwind CSS is currently loaded through its CDN. The frontend uses a React/Vite application shell that loads individual HTML screens.
 
 ## Architecture
-`frontend/` Vite+React shell → loads `frontend/public/screens/*.html` in an iframe. Shared scripts: `config.js` (API URL), `prefs.js` (preferences/theme), `call-presence.js` (incoming-call banner, one WebSocket per page), `privacy.js`, `contacts.js`, `audio.js`.
-`backend/app/` FastAPI: `routes/` (auth, contacts, calls WebSocket, history, preferences), `services/` (auth, privacy policy, rate limiter), `models/`, `schemas/`.
 
-## Setup
-Requirements: Python 3.10+, Node 18+ (20 recommended), a database: PostgreSQL 14+ (recommended for production, e.g. Neon), SQLite (zero-setup local dev) or MySQL 8.
+VOXORA follows a frontend-backend architecture.
 
-### 1. Database
-Pick one. The backend chooses the driver from `DATABASE_URL`.
+### Frontend
 
-**PostgreSQL / Neon (production).** Create a database and role (or copy the connection string from the Neon dashboard), then:
+The `frontend/` directory contains the Vite and React application shell.
+
+Individual application screens are located in:
+
+`frontend/public/screens/`
+
+The screens are loaded through the frontend application.
+
+Shared frontend scripts include:
+
+- `config.js` – Backend API configuration.
+- `prefs.js` – Theme and user preferences.
+- `call-presence.js` – Incoming-call presence and WebSocket handling.
+- `privacy.js` – Call privacy functionality.
+- `contacts.js` – Contact-related functionality.
+- `audio.js` – Audio device and settings functionality.
+
+### Backend
+
+The `backend/app/` directory contains the FastAPI application.
+
+Main components include:
+
+- `routes/` – Authentication, contacts, calls, WebSocket signalling, history and preferences.
+- `services/` – Authentication, privacy policies and rate limiting.
+- `models/` – SQLAlchemy database models.
+- `schemas/` – Request and response validation.
+
+## Project Structure
+
+```text
+VOXORA/
+│
+├── backend/
+│   ├── app/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── database.py
+│   │   └── main.py
+│   │
+│   ├── tests/
+│   ├── requirements.txt
+│   ├── requirements-dev.txt
+│   └── migrate.py
+│
+├── frontend/
+│   ├── public/
+│   │   ├── screens/
+│   │   ├── config.js
+│   │   ├── sw.js
+│   │   └── manifest.json
+│   │
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── .env.example
+└── README.md
+```
+
+## Setup and Installation
+
+### Requirements
+
+Install the following before running the project:
+
+- Python 3.10 or later.
+- Node.js 18 or later (Node.js 20 recommended).
+- npm.
+- PostgreSQL, SQLite or MySQL.
+- A modern browser with WebRTC support.
+
+### 1. Clone the Repository
+
 ```bash
+git clone https://github.com/gangothri115/voxora.git
+
+cd voxora
+```
+
+### 2. Database Configuration
+
+VOXORA supports PostgreSQL, SQLite and MySQL.
+
+The backend selects the database driver using the `DATABASE_URL` environment variable.
+
+#### PostgreSQL
+
+PostgreSQL is recommended for production deployments.
+
+Example:
+
+```env
 DATABASE_URL=postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require
 ```
-`postgres://` and `postgresql://` URLs are used with the bundled `psycopg` 3 driver automatically. Keep `sslmode=require` for hosted databases. Optional: `DB_POOL_RECYCLE` (seconds, default 300) controls how long pooled connections live before being replaced, which suits providers that close idle connections. Run `python migrate.py` once against the new database (see below).
 
-**SQLite (local dev):** `DATABASE_URL=sqlite:///./voxora-dev.db`
+For hosted PostgreSQL databases, keep `sslmode=require` when required by the provider.
 
-**MySQL 8:**
+The application uses the Psycopg 3 driver.
+
+#### SQLite
+
+For local development:
+
+```env
+DATABASE_URL=sqlite:///./voxora-dev.db
+```
+
+#### MySQL
+
+Create a database:
+
 ```sql
 CREATE DATABASE voxora CHARACTER SET utf8mb4;
-CREATE USER 'voxora_user'@'localhost' IDENTIFIED BY 'choose-a-password';
+
+CREATE USER 'voxora_user'@'localhost'
+IDENTIFIED BY 'choose-a-password';
+
 GRANT ALL ON voxora.* TO 'voxora_user'@'localhost';
 ```
 
-### 2. Backend
+Configure the appropriate MySQL connection string in the backend environment.
+
+### 3. Backend Setup
+
+Open a terminal:
+
 ```bash
 cd backend
-python3 -m venv .venv && source .venv/bin/activate
+```
+
+Create a Python virtual environment:
+
+```bash
+python3 -m venv .venv
+```
+
+Activate it:
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements-dev.txt
-cp ../.env.example .env        # then edit .env (see below)
-python migrate.py              # creates missing tables + adds contacts.emergency (idempotent, additive only)
+```
+
+Create the environment file:
+
+```bash
+cp ../.env.example .env
+```
+
+Configure the required environment variables inside `backend/.env`.
+
+Run database migrations:
+
+```bash
+python migrate.py
+```
+
+Start the FastAPI server:
+
+```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
-API docs: http://localhost:8000/docs · Health check: `/health`
 
-### 3. Frontend
+Backend API:
+
+`http://localhost:8000`
+
+API documentation:
+
+`http://localhost:8000/docs`
+
+Health check:
+
+`http://localhost:8000/health`
+
+### 4. Frontend Setup
+
+Open another terminal:
+
 ```bash
 cd frontend
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # production build in frontend/dist
 ```
 
-## Environment variables (`backend/.env`)
-See `.env.example` if present. Required: `DATABASE_URL`, `JWT_SECRET` (32+ chars). Recommended: `CORS_ORIGINS`, `TURN_URL`/`TURN_USERNAME`/`TURN_CREDENTIAL`. Optional for Web Push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
+Install dependencies:
 
-## Database migrations
-`python migrate.py` after every update (and once on a fresh PostgreSQL database). It only creates missing tables/columns/indexes; it never drops or rewrites data. It is idempotent, PostgreSQL-aware (real boolean defaults, `IF NOT EXISTS`, single transaction) and does not move data between databases: to switch an existing deployment from MySQL to PostgreSQL you must export/import the data separately. `create_all()` alone does **not** alter existing tables.
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Frontend:
+
+`http://localhost:5173`
+
+To create a production build:
+
+```bash
+npm run build
+```
+
+The production build is generated inside:
+
+`frontend/dist/`
+
+## Environment Variables
+
+Configure the following variables in `backend/.env`.
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | Database connection string |
+| `JWT_SECRET` | Secret key used for JWT authentication |
+| `CORS_ORIGINS` | Allowed frontend origins |
+| `TURN_URL` | TURN server URL |
+| `TURN_USERNAME` | TURN server username |
+| `TURN_CREDENTIAL` | TURN server credential |
+| `VAPID_PUBLIC_KEY` | Public Web Push key |
+| `VAPID_PRIVATE_KEY` | Private Web Push key |
+| `VAPID_SUBJECT` | Web Push contact URI |
+
+Required variables:
+
+- `DATABASE_URL`
+- `JWT_SECRET` (use a strong secret of at least 32 characters)
+
+Recommended:
+
+- `CORS_ORIGINS`
+- TURN server configuration for production calling.
+
+Web Push variables are optional and required only when push notifications are enabled.
+
+Never commit passwords, JWT secrets, TURN credentials or private VAPID keys to GitHub.
+
+## Database Migrations
+
+VOXORA uses a migration script to create missing database tables and columns.
+
+Run:
+
+```bash
+cd backend
+
+python migrate.py
+```
+
+Run migrations:
+
+- When setting up a fresh database.
+- After backend updates that introduce database changes.
+- When deploying an updated backend.
+
+The migration process is designed to be idempotent and additive. It creates missing tables, columns and indexes without intentionally dropping existing data.
+
+Switching an existing deployment between database engines requires a separate data export/import process.
+
+## Real-Time Voice Communication
+
+VOXORA uses WebRTC for real-time, audio-only communication between users.
+
+WebSocket signalling coordinates:
+
+- Call initiation.
+- Incoming-call notifications.
+- Call acceptance and rejection.
+- WebRTC offer and answer exchange.
+- ICE candidate exchange.
+- Call termination.
+- Peer disconnection handling.
+
+### WebRTC Network Configuration
+
+The authenticated `/api/call-config` endpoint returns the configured ICE servers.
+
+STUN and TURN servers help establish connections between users across different networks.
+
+For production deployments, configure a TURN server such as coturn.
+
+The application also supports a relay-only connection test using:
+
+```text
+?turnTest=1
+```
+
+Browsers generally require HTTPS or localhost for microphone access.
+
+### Audio Optimization
+
+VOXORA uses audio bitrate profiles to support different network conditions.
+
+Available bitrate profiles:
+
+| Profile | Target Bitrate |
+|---|---:|
+| Ultra Low | 12 kbps |
+| Balanced | 20 kbps |
+| Enhanced | 32 kbps |
+
+The application applies bitrate settings using `RTCRtpSender.setParameters()` where supported by the browser.
+
+VOXORA uses the browser's negotiated audio codec and does not force a specific codec or rewrite SDP to force DTX.
+
+## Live Network Monitoring and Usage Analytics
+
+VOXORA includes live network monitoring during voice calls.
+
+The frontend collects WebRTC statistics through the browser's:
+
+`RTCPeerConnection.getStats()`
+
+The application tracks available network information, including:
+
+- Bytes sent.
+- Bytes received.
+- Upload bitrate.
+- Download bitrate.
+- Packet loss.
+- Jitter.
+- Round-trip time (RTT).
+- Total data usage.
+
+### Backend Persistence
+
+Call statistics are submitted to the FastAPI backend when a call is finalized.
+
+The backend saves the collected information in the call-history database.
+
+The `call_records` database model includes:
+
+- `bytes_sent`
+- `bytes_received`
+- `packet_loss`
+- `jitter_ms`
+- `rtt_ms`
+- `duration_seconds`
+
+### Analytics
+
+The backend provides call analytics using saved call records.
+
+Analytics include:
+
+- Total calls.
+- Total call duration.
+- Total data consumed.
+- Average packet loss.
+- Average jitter.
+- Average RTT.
+- Daily data usage.
+- Call outcome counts.
+
+Network values depend on browser support and the statistics reported by the WebRTC connection.
+
+## WebSocket Signalling
+
+VOXORA uses the following WebSocket endpoint:
+
+```text
+/ws/calls?ticket=<single-use-ticket>
+```
+
+The client first obtains a short-lived, single-use WebSocket ticket through:
+
+```text
+POST /api/auth/ws-ticket
+```
+
+The request requires an authenticated JWT.
+
+The JWT itself is not placed in the WebSocket URL.
+
+Supported signalling messages include:
+
+- `call`
+- `accepted`
+- `rejected`
+- `offer`
+- `answer`
+- `ice`
+- `hangup`
+- `ready`
+
+The server handles incoming-call notifications, connection status, forwarded signalling messages and peer-disconnection events.
+
+Only one active WebSocket connection per user is maintained. A newer connection replaces the previous one.
+
+## Smart Call Privacy
+
+VOXORA implements call privacy rules on the backend.
+
+Privacy settings are evaluated when a call is initiated, based on the receiver's preferences and contact classification.
+
+Available modes include:
+
+### Allow All
+
+All incoming calls follow the normal ringing behaviour.
+
+### Priority & Emergency Only
+
+Calls from other contacts arrive silently.
+
+### Emergency Bypass Only
+
+Only contacts marked as Emergency receive normal ringing.
+
+Priority status alone does not bypass this mode.
+
+### Silent Mode
+
+Non-priority callers arrive without a ringtone.
+
+These rules apply to VOXORA browser calls only. They cannot control SIM or cellular calls or calls from other applications.
+
+## PWA and Web Push Notifications
+
+VOXORA supports installation as a Progressive Web Application.
+
+The PWA includes:
+
+- Web app manifest.
+- Application icons.
+- Service worker.
+- Network-first service-worker strategy.
+
+API and WebSocket traffic is not cached by the service worker.
+
+### Optional Web Push
+
+Users can enable or disable incoming-call push notifications in Settings.
+
+Web Push uses VAPID application-server keys.
+
+Required configuration:
+
+```env
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:admin@example.com
+```
+
+The private VAPID key must remain secret.
+
+Push notifications are generic and do not expose the caller's identity.
+
+Tapping a notification opens the application. It does not automatically accept a call.
+
+Push delivery is best-effort and depends on browser, operating system and network support. It cannot keep a WebRTC connection alive in the background.
 
 ## Testing
+
+### Backend Tests
+
+Activate the backend virtual environment:
+
 ```bash
-cd backend && source .venv/bin/activate
-python -m pytest tests -v                        # API, authorization, privacy enforcement, WebSocket and push tests (temporary SQLite DB)
+cd backend
+
+source .venv/bin/activate
 ```
-Optional real-PostgreSQL checks: point `TEST_POSTGRES_URL` at a **disposable** PostgreSQL database; `tests/test_database_config.py` then also runs migration tests inside a throwaway schema it creates and drops. They are skipped when the variable is unset.
+
+Run the test suite:
+
 ```bash
-python -m unittest tests.test_privacy_policy     # dependency-free policy tests
+python -m pytest tests -v
 ```
-Manual tests still required (need two browsers/devices): calls in both directions, TURN relay-only, incoming call while on each screen, WebSocket drop/reconnect, microphone permission denial, mobile layout, PWA install.
 
-## WebSocket signalling (`/ws/calls?ticket=<single-use ticket>`)
-Obtain a 30-second single-use ticket with `POST /api/auth/ws-ticket` (Bearer JWT). The JWT itself is never put in the URL.
-Client→server: `call`, `accepted`, `rejected`, `offer`, `answer`, `ice`, `hangup`, `ready` (with `to` = user id). Server→client: `connected`, `incoming_call` (adds `silent`, `suppressed`, `reason`), `ringing`/`offline` (to caller), forwarded messages with `from`, `peer_disconnected` (only to users you signalled with), `error`. Close codes: 4401 auth failed, 4001 replaced by newer connection, 4408 rate limited, 1009 message too large.
-One connection per user is kept (a new connection replaces the old one).
+The tests cover areas such as:
 
-## Privacy rules (backend-enforced)
-Evaluated when a call is initiated, using the **receiver's** settings and how they classified the caller:
-- *Allow All* (default): normal ring.
-- *Priority & Emergency Only*: others arrive silently (`suppressed`).
-- *Emergency Bypass Only*: only contacts flagged **Emergency** ring; priority alone does not.
-- *Silent mode*: non-priority callers arrive without ringtone.
-Calls are never dropped and the caller is never told "offline" because of these rules; the receiver can always accept or reject. Callers who are not in the receiver's contacts keep the previous behaviour (normal ring in Allow All).
-**Limitation:** these rules govern VOXORA browser calls only. They cannot affect SIM/cellular calls or other apps.
+- API functionality.
+- Authorization.
+- Privacy enforcement.
+- WebSocket behaviour.
+- Push notification functionality.
+- Database-related functionality.
 
-## WebRTC / STUN / TURN
-`/api/call-config` (authenticated) returns ICE servers from `.env`. Calls are audio-only. The audio sender applies conservative bitrate caps (12/20/32 kbps) through `RTCRtpSender.setParameters` where supported; the developer diagnostics panel reports the negotiated audio codec and is hidden unless `/calling?to=USER_ID&debug=1` is used. Detailed WebRTC byte/loss/jitter/RTT counters stay in the browser and are not uploaded to call history. VOXORA does not force a codec or DTX setting because there is no portable Web API switch; it does not rewrite SDP to force either. For production configure a TURN server (e.g. coturn, with TLS on 443/5349). Test relay-only via `?turnTest=1`. Browsers require HTTPS (or localhost) for microphone access.
+The standard test suite uses a temporary SQLite database.
 
-## PWA and optional Web Push
-Manifest + icons + service worker (`sw.js`, network-first; API/WebSocket traffic is never cached). Users can explicitly enable or disable generic incoming-call Web Push in Settings. Only the browser push endpoint and encryption keys are stored; the notification contains no caller identity and tapping it opens the dashboard without accepting the call. After the app reconnects, a still-pending call is delivered over the authenticated WebSocket.
+### Optional PostgreSQL Tests
 
-Web Push requires HTTPS, browser support, notification permission, and server VAPID keys:
-- `VAPID_PUBLIC_KEY` — public application-server key (also returned to authenticated clients)
-- `VAPID_PRIVATE_KEY` — private VAPID key; keep secret
-- `VAPID_SUBJECT` — contact URI such as `mailto:admin@example.com`
+For PostgreSQL-specific migration checks, configure `TEST_POSTGRES_URL` with a disposable PostgreSQL database.
 
-Install dependencies from `requirements.txt`, then configure these values in the backend host. Do not commit VAPID private keys. Push is best-effort: browser/OS delivery is not guaranteed, TTL is short, and it cannot keep WebRTC alive. A user must open VOXORA and accept the call. Browser/PWA support differs across Android, iOS, desktop and installed-browser states; native apps may be needed for reliable background calling.
+The PostgreSQL tests are skipped when the variable is not configured.
 
-## Production deployment
-- Serve the built `frontend/dist` and proxy `/api` and `/ws` to uvicorn on the **same origin** over HTTPS (WSS automatic). Otherwise set `window.VOXORA_API_BASE` in `frontend/public/config.js`.
-- Run uvicorn with **one worker**: the WebSocket connection table and rate limiters are in-memory. Multi-process/multi-host needs a shared store (e.g. Redis pub/sub) — not implemented.
-- Set `CORS_ORIGINS` to your real origin, a strong `JWT_SECRET`, and run behind a process manager (systemd) with HTTPS termination (nginx/Caddy). Forward `Upgrade`/`Connection` headers for WebSockets.
+### Frontend Call Statistics Test
 
-## Security notes
-Argon2 hashes; JWT with expiry; all data routes scoped to the authenticated user (never a client-supplied owner id); login/register rate limiting; WebSocket message size and rate limits; CORS restricted to configured origins/methods. WebSocket connections use short-lived single-use tickets; access tokens are tied to server-side sessions and are revoked immediately on logout, password change, revoke-others and account deletion. Calls require the callee to be in the caller's contacts.
+From the frontend directory:
 
-## Known limitations / not implemented
-- Two-factor authentication, session revocation, account deletion, weekly digest emails and automatic adaptive bitrate: **not implemented** (controls are disabled and labelled).
-- Interface translation: language is saved to the account but the UI is English-only.
-- Only completed calls are recorded in history; missed/rejected/failed calls are not.
-- ICE restart is initiated by the caller side only; signalling reconnect is bounded (4 tries); the server waits 12 seconds before declaring a peer disconnected.
-- Ticket store, connection table, active/pending calls and rate limiters are in-memory: run a single uvicorn worker. They reset on process restart; multi-instance/multi-worker deployments need a shared store and pub/sub. Render Free services may sleep, so calls and push-triggered reconnects are not guaranteed while the service is asleep.
-- Web Push subscriptions are persisted, but pending-call state is in memory. If the backend restarts or sleeps before the user opens the app, the pending call is lost. Push delivery is best-effort and cannot keep a WebRTC call alive.
-- No AI model is connected; the assistant is rule-based.
+```bash
+npm run test:call-stats
+```
+
+### Manual Testing
+
+Test the following using two browsers or devices:
+
+- Outgoing and incoming calls.
+- Accepting and rejecting calls.
+- Microphone permission handling.
+- TURN relay-only connectivity.
+- WebSocket reconnection.
+- Incoming calls while navigating between screens.
+- Mobile responsiveness.
+- PWA installation.
+- Push notification permissions and opt-out.
+- Network statistics and call usage recording.
+
+## Production Deployment
+
+VOXORA can be deployed with the frontend hosted on Vercel and the backend hosted on Render.
+
+### Frontend
+
+Build the frontend:
+
+```bash
+cd frontend
+
+npm run build
+```
+
+Deploy the generated `frontend/dist/` directory.
+
+### Backend
+
+Deploy the FastAPI application using the backend dependencies and configure the production environment variables.
+
+Use a production PostgreSQL database.
+
+Configure:
+
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `CORS_ORIGINS`
+- TURN server credentials, if required.
+- VAPID keys, if Web Push is enabled.
+
+### Important Deployment Considerations
+
+- Serve the application over HTTPS.
+- Configure the correct frontend origin in `CORS_ORIGINS`.
+- Ensure WebSocket connections are supported by the hosting platform.
+- Configure a TURN server for reliable connectivity across restrictive networks.
+- Run database migrations before using an updated backend.
+- Keep the backend API URL correctly configured in `frontend/public/config.js`.
+
+The current WebSocket connection table and rate limiters are stored in memory. Run the backend with one worker. Multi-worker or multi-instance deployments require shared storage and coordination, such as Redis pub/sub.
+
+## Security
+
+VOXORA includes several security measures:
+
+- Argon2 password hashing.
+- JWT-based authentication with expiration.
+- Server-side session validation.
+- User-specific data access restrictions.
+- Authentication and registration rate limiting.
+- WebSocket message-size and rate limits.
+- Short-lived, single-use WebSocket tickets.
+- Configurable CORS restrictions.
+- Backend-enforced call privacy rules.
+- Protected environment variables and credentials.
+
+Access tokens are tied to server-side sessions and can be revoked through supported account and session operations.
+
+## Known Limitations
+
+- Two-factor authentication, weekly digest emails and automatic adaptive bitrate are not implemented.
+- Language preferences can be saved, but the interface is currently English-only.
+- Only completed calls are recorded in the call-history interface.
+- ICE restart is initiated from the caller side only.
+- WebSocket reconnection attempts are bounded.
+- WebSocket connections, active calls, pending-call state and rate limiters use in-memory storage.
+- In-memory state resets when the backend restarts.
+- Multi-instance deployments require shared storage and pub/sub.
+- Push notifications are best-effort and cannot keep WebRTC calls active in the background.
+- Browser and operating-system support for PWA and Web Push varies.
+- No AI model is connected; the diagnostics assistant is rule-based.
 - Audio device choices are stored per browser, not per account.
 - `network-mode.html` remains routable but is not linked from the sidebar.
 
+## Future Improvements
 
-## Safe deployment checklist (do not run against production until reviewed)
-1. Back up the database and verify `DATABASE_URL` points to the intended Neon/PostgreSQL database.
-2. Install the updated backend requirements.
-3. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` only if Web Push is wanted. Keep the private key secret and use the matching public/private pair.
-4. Run `python migrate.py` from `backend/`. This adds the `push_subscriptions` table if missing and does not drop or rewrite existing tables.
-5. Deploy backend and frontend together; keep the existing `frontend/public/config.js` API base and `frontend/vercel.json` routing.
-6. Test with two accounts and two browsers/devices: foreground incoming call, accepted/rejected call, route change during an active call, offline push click, and opt-out.
-7. Confirm browser/device support separately. Do not assume a push notification means WebRTC is running.
+Potential future improvements include:
 
-The in-memory rate limiter is per process and resets when the process restarts. It is not a distributed abuse-prevention layer; use a shared limiter such as Redis before scaling beyond one backend process.
+- Shared Redis storage for scalable WebSocket connections.
+- More reliable background incoming-call handling.
+- Improved network adaptation.
+- Additional accessibility improvements.
+- Multi-language interface support.
+- Further call-quality analytics.
+- Enhanced automated testing.
 
-See [`DEPLOYMENT_NOTES.md`](DEPLOYMENT_NOTES.md) for the exact environment-variable, Neon migration, local verification and two-device checklist.
+## Safe Deployment Checklist
+
+Before deploying backend or database changes:
+
+1. Back up the database.
+2. Verify that `DATABASE_URL` points to the intended database.
+3. Install updated backend dependencies.
+4. Configure VAPID keys if Web Push is required.
+5. Run `python migrate.py` from the backend directory.
+6. Deploy the backend and frontend with the correct API configuration.
+7. Test with two accounts and two browsers or devices.
+8. Verify incoming calls, outgoing calls, call history and network statistics.
+9. Test push notification behaviour and opt-out.
+10. Verify HTTPS, CORS and WebSocket connectivity.
+
+Do not assume that receiving a push notification means a WebRTC call is already running.
+
+For additional deployment instructions, refer to:
+
+`DEPLOYMENT_NOTES.md`
+
+---
+
+**VOXORA — Clear Voice. Less Data. More Privacy.**
