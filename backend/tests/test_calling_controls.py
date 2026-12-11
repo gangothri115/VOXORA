@@ -177,7 +177,11 @@ def test_live_network_stats_are_visible_and_persisted():
     assert 'getStats()' in html
     assert 'setInterval(sampleStatsOnce, 1000)' in html
     assert 'id="technical-stats"' in html
-    assert 'id="stats-panel" class="border-t' in html
+    assert 'id="stats-panel"' in html
+    for label in ("Download Bitrate", "Upload Bitrate", "Jitter", "Packet Loss", "RTT", "Data Used"):
+        assert f">{label}</dt>" in html
+    for removed in ("Developer diagnostics", "Media profile", "Observed bitrate", "toggleStats"):
+        assert removed not in html
     payload_start = html.index("const payload = {", html.index("async function saveCallRecord"))
     payload_end = html.index("};", payload_start)
     payload = html[payload_start:payload_end]
@@ -230,3 +234,20 @@ def test_call_stats_helpers_are_loaded_and_usage_uses_all_media():
 def test_dashboard_recent_calls_displays_saved_usage_amount():
     dashboard = (PUBLIC / "screens" / "dashboard.js").read_text(encoding="utf-8")
     assert "Number(call.data_mb || 0).toFixed(3)" in dashboard
+
+
+def test_call_controls_are_pinned_and_screens_refresh_after_calls():
+    html = CALLING.read_text(encoding="utf-8")
+    assert 'id="call-controls"' in html
+    assert "#call-controls { position: sticky; bottom: 0;" in html
+    refresh = (PUBLIC / "screens" / "screen-refresh.js").read_text(encoding="utf-8")
+    assert "voxora:screen-active" in refresh and "location.reload()" in refresh
+    for page in ("dashboard", "analytics", "ai-assistant"):
+        assert '/screens/screen-refresh.js' in (PUBLIC / "screens" / f"{page}.html").read_text(encoding="utf-8")
+
+
+def test_final_stats_are_saved_before_leaving_the_call_screen():
+    html = CALLING.read_text(encoding="utf-8")
+    stop = html[html.index("async function stopCall"):]
+    assert stop.index("await flushStatsBeforeEnd();") < stop.index("const savePromise = saveCallRecord(")
+    assert stop.index("await Promise.race([savePromise") < stop.index("setTimeout(navigateToDashboard, 700)")

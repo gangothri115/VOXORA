@@ -391,6 +391,9 @@ body:has(#call-avatar) footer {
   body:has(#call-avatar) footer > :is(button, a) { flex-shrink: 0; }
 }
 body:has(#call-avatar) > div { max-width: 100%; width: 100%; }
+/* overflow-x:hidden on body makes it a scroll container, which stops the sticky
+   call-controls bar from pinning to the viewport. clip hides overflow without that. */
+body:has(#call-avatar) { overflow-x: clip; }
 
 html.dark body:has(#call-avatar) footer { background: #0B1220; }
 
